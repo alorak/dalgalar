@@ -272,7 +272,12 @@
       }
       function brewsterOf(N){
         let best=0,bv=Infinity;
-        for(let i=0;i<=1800;i++){const th=i*Math.PI/3600,v=abs2(iface(N,Math.sin(th),'tm').r);if(v<bv){bv=v;best=th;}}
+        const f=function(th){return abs2(iface(N,Math.sin(th),'tm').r);}, step=Math.PI/3600;
+        for(let i=0;i<=1800;i++){const th=i*step,v=f(th);if(v<bv){bv=v;best=th;}}
+        // iyi iletkenlerde sözde-Brewster minimumu 90°'ye çok yakın ve dardır: kaba ızgaradan sonra üçlü aramayla incelt
+        let lo=Math.max(0,best-step),hi=Math.min(Math.PI/2,best+step);
+        for(let k=0;k<200;k++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(f(m1)<f(m2))hi=m2;else lo=m1;}
+        const tr=(lo+hi)/2,vr=f(tr);if(vr<bv){bv=vr;best=tr;}
         return {theta:best*180/Math.PI,Rmin:bv};
       }
       let brewsterCache={key:'',v:null};
@@ -307,7 +312,7 @@
         const pct=function(v){if(!(v>1e-15))return '≈ 0';if(v<1e-3)return (100*v).toExponential(2)+'%';if(v>=.999)return (100*v).toPrecision(5)+'%';return (100*v).toFixed(1)+'%';}
         root.getElementById('rsrpMetric').textContent=pct(q.Rs1)+' · '+pct(q.Rp1);
         root.getElementById('phaseMetric').textContent=Math.sqrt(q.R1).toFixed(3)+' · '+(Math.atan2(q.r1.im,q.r1.re)*180/Math.PI).toFixed(1)+'°';
-        root.getElementById('brewsterMetric').textContent=q.brewster.theta.toFixed(band==='xray'?3:1)+'°'+(q.brewster.Rmin<1e-6?' (Rp = 0)':' (Rp min '+pct(q.brewster.Rmin)+')');
+        root.getElementById('brewsterMetric').textContent=q.brewster.theta.toFixed(band==='xray'?3:(q.brewster.theta>89.9?4:1))+'°'+(q.brewster.Rmin<1e-6?' (Rp = 0)':' (Rp min '+pct(q.brewster.Rmin)+')');
         root.getElementById('regimeMetric').textContent=q.T<1e-9?'opak (geçiş yok)':(q.w>.9?'koherent (F–P)':q.w<.1?'inkoherent':'kısmen koherent');
         root.getElementById('visualTitle').textContent=q.b.label+' · '+mats[root.getElementById('material').value].label+' yüzeyi';
 
