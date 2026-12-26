@@ -269,7 +269,7 @@
     [{tau:shift,color:'#81d4ff'},{tau:shift+q.tau1,color:'#efae70'},{tau:shift+q.tau2,color:'#b998e8'}].forEach((m)=>{
       if(m.tau>=tMin&&m.tau<=tMax){const x=X(m.tau);dctx.strokeStyle=m.color;dctx.setLineDash([4,4]);dctx.beginPath();dctx.moveTo(x,T+16);dctx.lineTo(x,B);dctx.stroke();dctx.setLineDash([])}
     });
-    dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText(q.san?'sanitize: gecikmeler τ_fit kadar kaydı':q.calSlope?'fiziksel göreli gecikme':'ölçülen gecikme = fiziksel + timing ofseti',L+150,T+9);
+    dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText(q.san?'sanitize: gecikmeler τ_fit kadar kaydı':q.calSlope?'fiziksel göreli gecikme':'ölçülen gecikme = fiziksel + timing ofseti',(R-L)<520?L+6:L+150,(R-L)<520?T+22:T+9);
   }
   function update(q,ch,st){
     root.getElementById('distanceOut').value=q.d.toFixed(2)+' m';root.getElementById('reflOut').value=q.rho1.toFixed(2)+' → a₁='+q.a1.toFixed(2);root.getElementById('excessOut').value=q.dr1.toFixed(3)+' m';root.getElementById('motionOut').value=(+root.getElementById('motion').value).toFixed(1)+' cm';root.getElementById('speedOut').value=(+root.getElementById('speed').value/100).toFixed(2)+' Hz';root.getElementById('refl2Out').value=q.rho2.toFixed(2)+' → a₂='+q.a2.toFixed(2);root.getElementById('excess2Out').value=q.dr2.toFixed(2)+' m';root.getElementById('phaseOffsetOut').value=root.getElementById('phaseOffset').value+'°';root.getElementById('timingOffsetOut').value=(q.timingOffset*1e9).toFixed(0)+' ns';
