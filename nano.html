@@ -55,7 +55,9 @@
     .reflection-panel .control{margin-bottom:13px}.reflection-panel .control label{display:flex;justify-content:space-between;gap:8px;font-size:.77rem;font-weight:750;margin-bottom:5px}.reflection-panel .control input[type=range]{width:100%;accent-color:#6845c6}.reflection-panel .switch{display:flex;gap:8px;align-items:center;font-size:.75rem;font-weight:750;margin:9px 0}.reflection-panel .switch input{width:16px;height:16px;accent-color:#6845c6}.reflection-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.reflection-mode button{border:1px solid var(--line);background:#f8fafc;color:#465d78;border-radius:10px;padding:8px 7px;font-size:.69rem;font-weight:850}.reflection-mode button.active{background:#173257;color:#fff;border-color:#173257}.reflection-huygens-only{display:none}.reflection-mode-note{font-size:.68rem;line-height:1.45;color:var(--muted);margin:-3px 0 12px}.reflection-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 13px}.reflection-presets button{border:1px solid var(--line);background:#f8fafc;color:#465d78;border-radius:9px;padding:7px 5px;font-size:.67rem;font-weight:800}.reflection-presets button:hover{background:#eef3fa}.reflection-status{padding:10px 11px;border-radius:11px;background:#f1effc;border:1px solid #ddd5f6;color:#4f3d7d;font-size:.75rem;margin-top:10px}
     .note{margin-top:16px;padding:13px 15px;border-left:4px solid #d18c31;background:#fff8e8;border-radius:0 12px 12px 0;color:#71490f;font-size:.83rem}
     @media(max-width:1000px){.intro,.layout,.reflection-layout{grid-template-columns:1fr}.bands{grid-template-columns:1fr 1fr}.panel{order:-1}.metrics{grid-template-columns:1fr 1fr 1fr}.explain,.reflection-steps{grid-template-columns:1fr 1fr}.reflection-metrics{grid-template-columns:1fr 1fr 1fr}}
-    @media(max-width:620px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.bands{grid-template-columns:1fr}.canvas-wrap canvas{height:440px}.metrics,.reflection-metrics{grid-template-columns:1fr 1fr}.explain,.reflection-steps{grid-template-columns:1fr}.reflection-canvas-wrap canvas{height:560px}}
+    @media(max-width:620px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.bands{grid-template-columns:1fr}.canvas-wrap canvas{height:440px}.metrics,.reflection-metrics{grid-template-columns:1fr 1fr}.explain,.reflection-steps{grid-template-columns:1fr}.reflection-canvas-wrap canvas{height:560px}.reflection-overlay{position:static;border-radius:0;background:#0f1f37;backdrop-filter:none}.visual-head{flex-wrap:wrap}}
+    /* Dokunmatik: en az 44px dokunma hedefi */
+    @media(pointer:coarse){.seg3 button,.angle-presets button,.reflection-mode button,.reflection-presets button,.btn,select{min-height:44px}.switch,.reflection-panel .switch{min-height:44px;margin:2px 0}.control input[type=range],.reflection-panel .control input[type=range]{height:32px}}
   </style>
 </head>
 <body>
@@ -171,7 +173,7 @@
   <section class="explain">
     <article class="ex"><h3>RF · 100 MHz</h3><p>Silisyum için hν yaklaşık 4×10⁻⁷ eV’dir; 1.12 eV bant aralığından çok küçüktür. Yeni elektron–hol çifti oluşturmaz. Mevcut taşıyıcılar salınan alanla sürüklenir.</p></article>
     <article class="ex"><h3>Mikrodalga · 2.45 GHz</h3><p>Foton enerjisi yine bant aralığından çok küçüktür. Taşıyıcı hareketi ve dielektrik polarizasyon önemlidir. Suda dipoller alanı ≈7° gecikmeyle izler (Debye, ωτ≈0.13); bu faz gecikmesi mikrodalga ısınmasının kaynağıdır.</p></article>
-    <article class="ex"><h3>Görünür · 550 nm</h3><p>Foton enerjisi yaklaşık 2.25 eV’dir ve Si bant aralığından büyüktür. Soğurulan foton valans bandından bir elektronu iletim bandına çıkarıp geride hol bırakabilir. Bakırda ise ≈2.1 eV eşikli 3d → 4s/p bant-arası geçiş başlar.</p></article>
+    <article class="ex"><h3>Görünür · 550 nm</h3><p>Foton enerjisi yaklaşık 2.25 eV’dir ve Si bant aralığından büyüktür. Soğurulan foton valans bandından bir elektronu iletim bandına çıkarıp geride hol bırakabilir. Soğurma kenarı λ=hc/E<sub>g</sub>≈1.11 µm’dir: daha uzun dalga boylarını (ör. 1.31/1.55 µm) saf Si neredeyse soğurmaz. Bakırda ise ≈2.1 eV eşikli 3d → 4s/p bant-arası geçiş başlar.</p></article>
     <article class="ex"><h3>X-ışını · 10 keV</h3><p>Zayıflama yine kompleks kırılma indisiyle (n=1−δ+iβ) aynı üstel yasaya uyar; fark, foton enerjisinin bağlanma enerjilerinden çok büyük olmasıdır. Bu yüzden etkileşimler ayrık foton olayları (fotoelektrik, saçılma) olarak gösterilir. 10 keV’de 1/e güç uzunluğu yaklaşık Cu 5.2 µm, Si 127 µm, borosilikat 263 µm ve su 1.88 mm’dir.</p></article>
   </section>
 
@@ -257,14 +259,14 @@
   //   Su: Debye 25 °C, ε_s=78.4, ε_∞=5.2, τ=8.27 ps, σ=5.5 µS/m → 2.45 GHz Lₚ≈1.9 cm.
   // Görünür / X-ışını: ölçülmüş n ve 1/e güç uzunluğu Lₚ'den κ=λ/(4πLₚ).
   //   10 keV NIST XCOM: Cu 5.17 µm, Si 126.6 µm, borosilikat 263 µm, su 1.88 mm.
-  //   Si 550 nm: α≈6406 cm⁻¹ → 1.56 µm. Su 550 nm: α≈0.0563 m⁻¹ → 17.8 m.
+  //   Si 550 nm (Green 2008): n=4.077, k=0.028, α≈6.39×10³ cm⁻¹ → 1.56 µm. Su 550 nm: α≈0.0563 m⁻¹ → 17.8 m.
   //   Cu 550 nm: n≈1.0, κ≈2.6 → R≈%62 (d→sp bant-arası eşiği ≈2.1 eV'nin hemen üstü).
   const SI={ni:9.65e9,epsL:11.7,e:{min:68.5,max:1414,Nref:9.2e16,a:.711,m:.26},h:{min:44.9,max:470.5,Nref:2.23e17,a:.719,m:.39}};
   const materials={
     silicon:{
-      label:'Silisyum',type:'semiconductor',gap:EgSi,lattice:true,nVis:3.9766,xrayDelta:4.82e-6,
+      label:'Silisyum',type:'semiconductor',gap:EgSi,lattice:true,nVis:4.077,xrayDelta:4.82e-6,
       opticalDepth:{visible:1.56e-6,xray:126.6e-6},
-      source:{rf:'Si: ε_L=11.7 + σ(katkı)',micro:'Si: ε_L=11.7 + σ(katkı)',visible:'Aspnes/Si optik sabitleri + α',xray:'NIST XCOM 10 keV'}
+      source:{rf:'Si: ε_L=11.7 + σ(katkı)',micro:'Si: ε_L=11.7 + σ(katkı)',visible:'Green 2008: n=4.077, α=6.39×10³ cm⁻¹',xray:'NIST XCOM 10 keV'}
     },
     copper:{
       label:'Bakır',type:'metal',gap:0,interband:2.1,lattice:true,sigma:5.8e7,tau:2.5e-14,nVis:1.0,xrayDelta:1.67e-5,
@@ -272,7 +274,7 @@
       source:{rf:'Cu σ=5.8×10⁷ S/m',micro:'Cu σ=5.8×10⁷ S/m',visible:'Cu 550 nm: n≈1.0, κ≈2.6',xray:'NIST XCOM 10 keV'}
     },
     glass:{
-      label:'Cam',type:'dielectric',gap:8.5,lattice:false,epsR:4.6,tanD:3.7e-3,nVis:1.52,xrayDelta:4.4e-6,
+      label:'Cam',type:'dielectric',gap:8.5,lattice:false,epsR:4.6,tanD:3.7e-3,nVis:1.52,xrayDelta:4.6e-6,
       opticalDepth:{visible:0.1,xray:263e-6},
       source:{rf:'borosilikat ε′≈4.6, tanδ≈3.7×10⁻³',micro:'borosilikat ε′≈4.6, tanδ≈3.7×10⁻³',visible:'n≈1.52 şeffaf cam preset',xray:'NIST XCOM Pyrex 10 keV'}
     },
@@ -282,6 +284,10 @@
       source:{rf:'saf su Debye, 25 °C',micro:'saf su Debye, 25 °C',visible:'Hale–Querry n + Pope–Fry α',xray:'NIST XCOM 10 keV'}
     }
   };
+  // Her karede aynı metni DOM'a yeniden yazmamak için: yalnız değişince yaz.
+  const htmlCache={};
+  const TX=new Proxy({},{set(_,id,v){const el=$(id);v=String(v);if(el.textContent!==v)el.textContent=v;return true}});
+  const HX=new Proxy({},{set(_,id,v){if(htmlCache[id]!==v){htmlCache[id]=v;$(id).innerHTML=v}return true}});
   function bnd(){return bands[band]} function mat(){return materials[$('material').value]}
   function photon(){return hEV*bnd().f}
   function omega(){return 2*Math.PI*bnd().f}
@@ -362,7 +368,7 @@
   function insidePhase(x,y){return W.qd*(O.kz.re*(x-G.left)+O.sinI*(G.hitY-y))-time*3+O.tArg}
   function eDir(){const t=G?G.tThetaT:O.thetaT;return {x:Math.sin(t),y:Math.cos(t)}}
   function layout(){
-    const r=nano.getBoundingClientRect(),w=r.width,h=r.height,left=w*.27,right=w*.96,span=right-left;
+    const r=cssSize(nano),w=r.width,h=r.height,left=w*.27,right=w*.96,span=right-left;
     // Kırılan ışın görüntüden çıkmasın: büyük θt'de çarpma noktası aşağı alınır, gerekirse çizim açısı sıkıştırılır.
     const tanT=band==='xray'?0:Math.tan(Math.min(O.thetaT,1.5)),hitY=h*(.5+.2*Math.min(1,tanT)),tanD=Math.min(tanT,(hitY-50)/span);
     // Çizim açısı fizikseldir; çok küçük grazing açılar görünür olsun diye en az 25° (X-ışını) / 5° çizilir.
@@ -375,7 +381,9 @@
     G={w:w,h:h,left:left,right:right,span:span,hitY:hitY,rayLen:rayLen,ci:ci,si:si,sep:sep,exaggerated:th<O.thetaI-1e-9,tThetaT:Math.atan(tanD),tCompressed:tanD<tanT-1e-6,
       start:{x:left-ci*rayLen,y:hitY+sep+si*rayLen},ref:{x:left-ci*rayLen,y:hitY-sep-si*rayLen}};
   }
-  function resizeOne(c,cc,h){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0)}
+  // CSS boyutu yalnız yeniden boyutlanmada okunur; karelerde önbellekten kullanılır (her karede zorunlu layout yok).
+  function resizeOne(c,cc,h){const r=c.getBoundingClientRect();c._css={width:r.width,height:h};c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0)}
+  function cssSize(c){return c._css||c.getBoundingClientRect()}
   function resize(){resizeOne(nano,ctx,parseFloat(getComputedStyle(nano).height));resizeOne(bandCanvas,bctx,195);resizeOne(reflectionCanvas,rctx,parseFloat(getComputedStyle(reflectionCanvas).height))}
   const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
   function sci(x,d){if(!isFinite(x))return '∞';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x))),mant=x/Math.pow(10,e);if(e>=-2&&e<=3)return String(+x.toPrecision(d+1));return mant.toFixed(d)+'×10'+String(e).split('').map(ch=>SUP[ch]).join('')}
@@ -610,7 +618,7 @@
     ctx.fillStyle='rgba(225,235,247,.8)';ctx.font='12px system-ui';ctx.fillText('vakum / hava',18,24);ctx.fillText(m.label,left+12,24);
   }
   function drawBands(){
-    const r=bandCanvas.getBoundingClientRect(),w=r.width,h=r.height,m=mat(),p=photon();bctx.clearRect(0,0,w,h);bctx.fillStyle='#fbfcfe';bctx.fillRect(0,0,w,h);
+    const r=cssSize(bandCanvas),w=r.width,h=r.height,m=mat(),p=photon();bctx.clearRect(0,0,w,h);bctx.fillStyle='#fbfcfe';bctx.fillRect(0,0,w,h);
     const left=70,right=w-25,cy=58,vy=130;
     // Dar ekranda metin, canvas genişliğine sığana kadar küçültülür.
     const T=(t,x,y)=>{const f=bctx.font;let size=+(/(\d+)px/.exec(f)||[0,12])[1];while(size>9&&bctx.measureText(t).width>w-x-6){size--;bctx.font=f.replace(/\d+px/,size+'px')}
@@ -693,7 +701,7 @@
     rctx.fillStyle='#dce7f5';rctx.font='700 10px system-ui';rctx.fillText(label,cx-24,cy+rr+17);rctx.fillStyle='rgba(220,231,245,.65)';rctx.font='9px system-ui';rctx.fillText('|·|='+mag.toFixed(mag<.1?3:2),cx-24,cy+rr+29);rctx.restore();
   }
   function drawReflectionSteady(){
-    const r=reflectionCanvas.getBoundingClientRect(),w=r.width,h=r.height,m=mat(),resp=reflectionResponse(),layers=+$('reflectionLayers').value,motion=+$('reflectionMotion').value/100;
+    const r=cssSize(reflectionCanvas),w=r.width,h=r.height,m=mat(),resp=reflectionResponse(),layers=+$('reflectionLayers').value,motion=+$('reflectionMotion').value/100;
     rctx.clearRect(0,0,w,h);rctx.fillStyle='#071427';rctx.fillRect(0,0,w,h);
     const bx=w*.31,topH=158,atomTop=185,atomBottom=Math.min(h-125,370),matSpan=w-bx;
     rctx.fillStyle='rgba(96,125,164,.13)';rctx.fillRect(bx,0,w-bx,h);
@@ -704,7 +712,7 @@
     const vacPeriod=82,lambdaNormal=bnd().lambda/Math.max(Math.abs(O.kz.re),1e-9);
     const zMax=Math.min(1.5*lambdaNormal,.75*O.Lperp),cyclesInside=Math.max(.12,zMax/Math.max(lambdaNormal,1e-30)),matPeriod=matSpan/cyclesInside;
     const Ai=22,Ar=Ai*Math.sqrt(Math.max(0,O.R)),At=Ai*Math.min(1.45,O.tAbs),fieldDecay=zMax/(2*Math.max(O.Lperp,1e-30));
-    rWave(20,bx-3,58,vacPeriod,Ai,1,0,'#82d5ff',.95,0);
+    rWave(20,bx-3,58,vacPeriod,Ai,1,-2*Math.PI*(bx-23)/vacPeriod,'#82d5ff',.95,0);
     rWave(bx-3,20,106,vacPeriod,Ar,1,O.rArg,'#f4c46c',.95,0);
     rWave(bx+3,w-18,82,matPeriod,At,1,O.tArg,'#80e0b2',.9,fieldDecay);
     rArrow(48,33,62,0,'#82d5ff',.95,2);rArrow(bx-40,130,-62,0,'#f4c46c',.95,2);rArrow(bx+28,48,62,0,'#80e0b2',.95,2);
@@ -716,15 +724,16 @@
     const responseAmp=Math.min(1.35,.28+.23*Math.log10(1+Math.max(0,resp.chiMag)));
 
     // Tek temsilî yük cevabını büyüten şematik inset.
+    // idisp/eDisp: fiziksel yer değiştirme (yukarı pozitif); E oku gibi canvas'ta −y yönünde çizilir.
     const icx=bx*.50,icy=270,iph=-time*3+O.tArg,idisp=24*motion*responseAmp*Math.sin(iph+resp.electronPhase),iE=28*Math.sin(iph);
     rctx.save();rctx.strokeStyle='rgba(188,205,227,.24)';rctx.setLineDash([4,4]);rctx.strokeRect(16,178,Math.max(110,bx-32),180);rctx.setLineDash([]);
     rctx.fillStyle='rgba(225,235,247,.76)';rctx.font='700 10px system-ui';rctx.fillText('tek temsilî atom / yük cevabı',25,195);
     rctx.strokeStyle='rgba(142,124,215,.45)';rctx.beginPath();rctx.arc(icx,icy,31,0,Math.PI*2);rctx.stroke();
     rctx.fillStyle='#f1c66e';rctx.beginPath();rctx.arc(icx,icy,7,0,Math.PI*2);rctx.fill();
-    rctx.fillStyle='rgba(117,201,255,.20)';rctx.beginPath();rctx.arc(icx,icy+idisp,18,0,Math.PI*2);rctx.fill();rctx.strokeStyle='#75c9ff';rctx.lineWidth=1.5;rctx.beginPath();rctx.arc(icx,icy+idisp,7,0,Math.PI*2);rctx.stroke();
+    rctx.fillStyle='rgba(117,201,255,.20)';rctx.beginPath();rctx.arc(icx,icy-idisp,18,0,Math.PI*2);rctx.fill();rctx.strokeStyle='#75c9ff';rctx.lineWidth=1.5;rctx.beginPath();rctx.arc(icx,icy-idisp,7,0,Math.PI*2);rctx.stroke();
     rArrow(icx-42,icy,0,-iE,'#80e0b2',.9,1.7);
-    const pdy=-idisp*.75;rArrow(icx+42,icy,0,pdy,'#d5a9ff',.85,1.5);
-    if($('reflectionLabels').checked){rctx.fillStyle='#80e0b2';rctx.font='9px system-ui';rctx.fillText('E(t)',icx-58,icy-40);rctx.fillStyle='#d5a9ff';rctx.fillText('p(t)',icx+34,icy-40);rctx.fillStyle='#75c9ff';rctx.fillText('−e',icx+9,icy+idisp-8);rctx.fillStyle='#f1c66e';rctx.fillText('+',icx-3,icy+3)}
+    const pdy=idisp*.75;rArrow(icx+42,icy,0,pdy,'#d5a9ff',.85,1.5); // p=−ex: yukarı bileşeni −idisp → canvas dy=+idisp
+    if($('reflectionLabels').checked){rctx.fillStyle='#80e0b2';rctx.font='9px system-ui';rctx.fillText('E(t)',icx-58,icy-40);rctx.fillStyle='#d5a9ff';rctx.fillText('p(t)',icx+34,icy-40);rctx.fillStyle='#75c9ff';rctx.fillText('−e',icx+9,icy-idisp-8);rctx.fillStyle='#f1c66e';rctx.fillText('+',icx-3,icy+3)}
     rctx.restore();
     for(let j=0;j<layers;j++){
       const x=x0+j*dx,depth=(x-bx)/Math.max(1,x1-bx),z=depth*zMax,env=Math.exp(-z/(2*Math.max(O.Lperp,1e-30))),ph=2*Math.PI*z/Math.max(lambdaNormal,1e-30)-time*3+O.tArg;
@@ -734,9 +743,9 @@
         rctx.strokeStyle='rgba(142,124,215,.40)';rctx.lineWidth=1;rctx.beginPath();rctx.arc(x,y,12,0,Math.PI*2);rctx.stroke();
         rctx.fillStyle='#f1c66e';rctx.beginPath();rctx.arc(x,y,4.2,0,Math.PI*2);rctx.fill();
         if(m.type==='metal'&&lowFreq()){
-          rctx.fillStyle='rgba(117,201,255,.95)';rctx.beginPath();rctx.arc(x,y+eDisp,4.5,0,Math.PI*2);rctx.fill();
+          rctx.fillStyle='rgba(117,201,255,.95)';rctx.beginPath();rctx.arc(x,y-eDisp,4.5,0,Math.PI*2);rctx.fill();
         }else{
-          rctx.fillStyle='rgba(117,201,255,.22)';rctx.beginPath();rctx.arc(x,y+eDisp,8,0,Math.PI*2);rctx.fill();rctx.strokeStyle='rgba(117,201,255,.85)';rctx.beginPath();rctx.arc(x,y+eDisp,4,0,Math.PI*2);rctx.stroke();
+          rctx.fillStyle='rgba(117,201,255,.22)';rctx.beginPath();rctx.arc(x,y-eDisp,8,0,Math.PI*2);rctx.fill();rctx.strokeStyle='rgba(117,201,255,.85)';rctx.beginPath();rctx.arc(x,y-eDisp,4,0,Math.PI*2);rctx.stroke();
         }
         if(rr===1){
           const E=17*env*Math.sin(ph);
@@ -750,8 +759,9 @@
       }
     }
     if($('reflectionLabels').checked){
-      rctx.fillStyle='rgba(225,235,247,.78)';rctx.font='10px system-ui';rctx.fillText('sabit + çekirdek / iyon',bx+12,atomBottom+23);rctx.fillStyle='#75c9ff';rctx.fillText('− elektron bulutu / taşıyıcı',bx+145,atomBottom+23);
-      if($('reflectionSecondary').checked){rctx.fillStyle='#f4c46c';rctx.fillText('← geri ikincil alanlar',bx+12,atomBottom+42);rctx.fillStyle='#80e0b2';rctx.fillText('ileri ikincil alanlar →',bx+145,atomBottom+42)}
+      const nar=w-bx<300,c2x=nar?bx+12:bx+145,c2d=nar?13:0;
+      rctx.fillStyle='rgba(225,235,247,.78)';rctx.font='10px system-ui';rctx.fillText('sabit + çekirdek / iyon',bx+12,atomBottom+23);rctx.fillStyle='#75c9ff';rctx.fillText('− elektron bulutu / taşıyıcı',c2x,atomBottom+23+c2d);
+      if($('reflectionSecondary').checked){rctx.fillStyle='#f4c46c';rctx.fillText('← geri ikincil alanlar',bx+12,atomBottom+42+c2d);rctx.fillStyle='#80e0b2';rctx.fillText('ileri ikincil alanlar →',c2x,atomBottom+42+2*c2d)}
     }
 
     if($('reflectionPhasors').checked){
@@ -763,12 +773,12 @@
 
     $('reflectionLayersOut').value=layers;
     $('reflectionMotionOut').value=motion.toFixed(1)+'×';
-    $('atomicNVal').textContent=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
-    $('atomicChiVal').textContent=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
-    $('atomicResponseVal').textContent=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
-    $('atomicRVal').textContent=fmtPct(O.R);
-    $('atomicRPhaseVal').textContent=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
-    $('atomicTVal').textContent=fmtPct(O.T);
+    TX.$1=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
+    TX.$1=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
+    TX.$1=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
+    TX.$1=fmtPct(O.R);
+    TX.$1=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
+    TX.$1=fmtPct(O.T);
 
     let status='';
     if(band==='xray')status='X-ışınında bu elektron-salınım resmi yalnız koherent elastik saçılma / optik indis kısmını temsil eder. Fotoelektrik soğurma ayrı ve ayrık bir foton olayıdır; grazing yansıma yine çok sayıda elektronun koherent cevabıdır.';
@@ -776,13 +786,13 @@
     else if(m.type==='metal')status='Optik metalde serbest-elektron Drude cevabı ile bantlar-arası polarizasyon birlikte kompleks N’yi oluşturur. Yansıma tek bir elektrondan değil bu kolektif akım/polarizasyon cevabından gelir.';
     else if(m.type==='polar'&&lowFreq())status='Bu frekansta su gibi polar ortamda moleküler yönelim polarizasyonu da önemlidir; çizilen “elektron bulutu” toplam etkin χ cevabının şematik temsilidir.';
     else status='Bağlı elektron bulutu E alanıyla yer değiştirir; atomik/moleküler dipoller ikincil alan yayar. Yüzey boyunca çok sayıda katkının geri yöndeki koherent toplamı Fresnel Eᵣ alanını verir.';
-    $('reflectionStatus').textContent=status;
-    $('reflectionOverlay').innerHTML='<strong>'+bnd().label+' · '+m.label+':</strong> P/E fazı argχ='+wrapPhaseDeg(resp.chiArg).toFixed(0)+'°. Basit elektronik dipolde negatif elektron bulutu bunun ters yönünde hareket eder (x/E≈'+wrapPhaseDeg(resp.electronPhase).toFixed(0)+'°). Yakınlaştırılmış malzeme penceresi ≈'+fmtLen(zMax)+'; katman fazı gerçek k_z ile, genlik e^(−z/2L⊥) ile hesaplanıyor. Geri alanın sonucu |r|='+Math.sqrt(Math.max(0,O.R)).toFixed(3)+', arg(r)='+wrapPhaseDeg(O.rArg).toFixed(1)+'°. <strong>R='+fmtPct(O.R)+'</strong>.';
+    TX.$1=status;
+    HX.$1='<strong>'+bnd().label+' · '+m.label+':</strong> P/E fazı argχ='+wrapPhaseDeg(resp.chiArg).toFixed(0)+'°. Basit elektronik dipolde negatif elektron bulutu bunun ters yönünde hareket eder (x/E≈'+wrapPhaseDeg(resp.electronPhase).toFixed(0)+'°). Yakınlaştırılmış malzeme penceresi ≈'+fmtLen(zMax)+'; katman fazı gerçek k_z ile, genlik e^(−z/2L⊥) ile hesaplanıyor. Geri alanın sonucu |r|='+Math.sqrt(Math.max(0,O.R)).toFixed(3)+', arg(r)='+wrapPhaseDeg(O.rArg).toFixed(1)+'°. <strong>R='+fmtPct(O.R)+'</strong>.';
   }
 
 
   function rPlaneFront(kx,ky,q,x0,y0,x1,y1,color,width,alpha,dash){
-    const L=Math.max(reflectionCanvas.getBoundingClientRect().width,reflectionCanvas.getBoundingClientRect().height)*3;
+    const L=Math.max(cssSize(reflectionCanvas).width,cssSize(reflectionCanvas).height)*3;
     const px=kx*q,py=ky*q,tx=-ky,ty=kx;
     rctx.save();rctx.beginPath();rctx.rect(x0,y0,x1-x0,y1-y0);rctx.clip();
     rctx.strokeStyle=color;rctx.globalAlpha=alpha;rctx.lineWidth=width||2;if(dash)rctx.setLineDash(dash);
@@ -790,7 +800,7 @@
   }
   function rHuygensWavelet(cx,cy,radius,side,color,alpha,width){
     if(radius<2)return;
-    const w=reflectionCanvas.getBoundingClientRect().width,h=reflectionCanvas.getBoundingClientRect().height;
+    const w=cssSize(reflectionCanvas).width,h=cssSize(reflectionCanvas).height;
     rctx.save();rctx.beginPath();
     if(side==='left')rctx.rect(0,0,cx+1,h);else rctx.rect(cx-1,0,w-cx+1,h);
     rctx.clip();rctx.strokeStyle=color;rctx.globalAlpha=alpha;rctx.lineWidth=width||1;
@@ -802,19 +812,19 @@
     root.querySelectorAll('.reflection-huygens-only').forEach(el=>el.style.display=huygens?'block':'none');
     $('reflectionSteadyBtn').classList.toggle('active',!huygens);
     $('reflectionHuygensBtn').classList.toggle('active',huygens);
-    $('reflectionModeNote').textContent=huygens
+    TX.$1=huygens
       ?'Dalga çeperi / Huygens: yüzey boyunca faz uyumlu eşdeğer kaynakların ikincil alanları ve bunların koherent zarfı gösterilir.'
       :'Sürekli alan: Eᵢ, Eᵣ, Eₜ, dipol/akım cevabı ve fazörler birlikte gösterilir.';
   }
   function drawReflectionHuygens(){
-    const r=reflectionCanvas.getBoundingClientRect(),w=r.width,h=r.height,m=mat(),resp=reflectionResponse(),motion=+$('reflectionMotion').value/100;
+    const r=cssSize(reflectionCanvas),w=r.width,h=r.height,m=mat(),resp=reflectionResponse(),motion=+$('reflectionMotion').value/100;
     const count=+$('huygensSources').value,showWavelets=$('huygensWavelets').checked,showEnvelope=$('huygensEnvelope').checked,showLayer=$('huygensActiveLayer').checked,labels=$('reflectionLabels').checked;
     rctx.clearRect(0,0,w,h);rctx.fillStyle='#071427';rctx.fillRect(0,0,w,h);
 
     const bx=w*.46,top=62,bottom=h-82,cy=(top+bottom)/2,spanY=bottom-top;
     const theta=O.thetaI,ci=Math.cos(theta),si=Math.sin(theta),ki={x:ci,y:-si},kr={x:-ci,y:-si};
     const thetaT=Math.max(-Math.PI/2,Math.min(Math.PI/2,O.thetaT)),kt={x:Math.cos(thetaT),y:-Math.sin(thetaT)};
-    const nPhase=Math.max(.25,Math.abs(O.N.re)),surfaceSweep=Math.abs(ki.y)*spanY/2;
+    const nPhase=Math.max(.25,Math.hypot(O.sinI,O.kz.re)),surfaceSweep=Math.abs(ki.y)*spanY/2;
     const pre=135+surfaceSweep,post=Math.max(250,w*.34)+surfaceSweep,progress=(time*.22)%1,s=-pre+progress*(pre+post);
     const q0=ki.x*bx+ki.y*cy,qInc=q0+s;
 
@@ -851,7 +861,7 @@
       // Equivalent source marker: positive center + displaced electron cloud.
       rctx.strokeStyle='rgba(168,145,222,'+(on?.58:.23)+')';rctx.lineWidth=1;rctx.beginPath();rctx.arc(bx+8,y,8,0,Math.PI*2);rctx.stroke();
       rctx.fillStyle='#f1c66e';rctx.globalAlpha=on?.95:.42;rctx.beginPath();rctx.arc(bx+6,y,2.8,0,Math.PI*2);rctx.fill();
-      rctx.fillStyle='#75c9ff';rctx.globalAlpha=on?.90:.30;rctx.beginPath();rctx.arc(bx+10,y+disp,3.1,0,Math.PI*2);rctx.fill();rctx.globalAlpha=1;
+      rctx.fillStyle='#75c9ff';rctx.globalAlpha=on?.90:.30;rctx.beginPath();rctx.arc(bx+10,y-disp,3.1,0,Math.PI*2);rctx.fill();rctx.globalAlpha=1;
 
       if(showWavelets&&on){
         const rv=Math.min(Math.hypot(w,h),age),rt=Math.min(Math.hypot(w,h),age/nPhase);
@@ -896,18 +906,18 @@
 
     $('huygensSourcesOut').value=count;
     $('reflectionMotionOut').value=motion.toFixed(1)+'×';
-    $('atomicNVal').textContent=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
-    $('atomicChiVal').textContent=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
-    $('atomicResponseVal').textContent=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
-    $('atomicRVal').textContent=fmtPct(O.R);
-    $('atomicRPhaseVal').textContent=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
-    $('atomicTVal').textContent=fmtPct(O.T);
+    TX.$1=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
+    TX.$1=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
+    TX.$1=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
+    TX.$1=fmtPct(O.R);
+    TX.$1=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
+    TX.$1=fmtPct(O.T);
 
     const angleText=O.evanescent
       ?'X-ışını total external reflection bölgesi: içeride propagasyonlu bir geçen çeper yerine yüzeye bağlı evanescent alan oluşur.'
       :'Faz eşleşmesi yüzey boyunca korunur: θᵣ=θᵢ; iç ortam yönü mevcut kompleks Snell/Fresnel modelindeki θₜ ile gösterilir.';
-    $('reflectionStatus').textContent=angleText+' Noktalar gerçek tek-atom kaynakları değil, yüzeydeki kolektif polarizasyon/akımı temsil eden eşdeğer Huygens kaynaklarıdır.';
-    $('reflectionOverlay').innerHTML='<strong>Huygens modu:</strong> mavi çeper yüzeyi geliş açısına göre tarar; '+active+'/'+count+' eşdeğer yüzey kaynağı aktive oldu. Küçük ikincil dalgacıkların geri yöndeki faz uyumlu toplamı sarı zarfı üretir. <strong>R='+fmtPct(O.R)+'</strong>; yansıyan zarfın açısı θᵣ=θᵢ='+incidenceDeg().toFixed(1)+'°. Animasyon zamanı fiziksel optik periyot değildir; faz/geometri ilişkisini yavaşlatılmış olarak gösterir.';
+    TX.$1=angleText+' Noktalar gerçek tek-atom kaynakları değil, yüzeydeki kolektif polarizasyon/akımı temsil eden eşdeğer Huygens kaynaklarıdır.';
+    HX.$1='<strong>Huygens modu:</strong> mavi çeper yüzeyi geliş açısına göre tarar; '+active+'/'+count+' eşdeğer yüzey kaynağı aktive oldu. Küçük ikincil dalgacıkların geri yöndeki faz uyumlu toplamı sarı zarfı üretir. <strong>R='+fmtPct(O.R)+'</strong>; yansıyan zarfın açısı θᵣ=θᵢ='+incidenceDeg().toFixed(1)+'°. Animasyon zamanı fiziksel optik periyot değildir; faz/geometri ilişkisini yavaşlatılmış olarak gösterir.';
   }
   function drawReflectionMechanism(){
     updateReflectionModeUI();
@@ -919,13 +929,13 @@
     const m=mat(),o=O,p=photon(),gap=m.gap||0,ratio=gap?p/gap:Infinity,carr=carrierCounts(),Lp=attenuation(),D=viewDepth(),edge=powerEnvelope(1),semi=m.type==='semiconductor',lf=lowFreq();
     $('dopingWrap').style.display=semi?'block':'none';
     $('dopingLevelWrap').style.display=semi&&$('doping').value!=='intrinsic'?'block':'none';
-    if(semi){const s=siState();$('dopingHint').textContent='n≈'+sci(s.n,1)+' cm⁻³ · p≈'+sci(s.p,1)+' cm⁻³ (n·p=nᵢ²) · ρ≈'+fmtRho(s.rho)+(lf?' · σ/(ωε)≈'+sci(s.sigma/(omega()*eps0*SI.epsL),1):'')}
+    if(semi){const s=siState();TX.$1='n≈'+sci(s.n,1)+' cm⁻³ · p≈'+sci(s.p,1)+' cm⁻³ (n·p=nᵢ²) · ρ≈'+fmtRho(s.rho)+(lf?' · σ/(ωε)≈'+sci(s.sigma/(omega()*eps0*SI.epsL),1):'')}
     $('fieldOut').value=ampScale().toFixed(2)+'×';
     $('densityOut').value=(+$('density').value/10).toFixed(1)+'×';
     $('depthFactorOut').value=depthFactor().toFixed(1)+' × L⊥';
     $('speedOut').value=(+$('speed').value/10).toFixed(1)+'×';
     $('angleOut').value=incidenceDeg().toFixed(2)+'°';
-    $('grazingOut').textContent=grazingDeg().toFixed(2)+'°';
+    TX.$1=grazingDeg().toFixed(2)+'°';
     $('xrayFineWrap').style.display=band==='xray'?'block':'none';
     if(band==='xray'&&grazingDeg()>=.05&&grazingDeg()<=5){
       $('xrayFine').value=Math.round(grazingDeg()*100);
@@ -935,19 +945,19 @@
     $('polS').classList.toggle('active',polarization==='s');
     $('polP').classList.toggle('active',polarization==='p');
 
-    $('photonVal').textContent=fmtE(p);
-    $('gapVal').textContent=m.type==='metal'?'yok · d→sp ≈'+m.interband.toFixed(1)+' eV':gap.toFixed(2)+' eV';
-    $('ratioVal').textContent=isFinite(ratio)?(ratio<.001?sci(ratio,2):ratio.toFixed(2)):'—';
-    $('wavelengthVal').textContent=fmtLen(bnd().lambda);
-    $('attenuationVal').textContent=fmtLen(Lp);
-    $('lperpVal').textContent=fmtLen(o.Lperp);
-    $('viewDepthVal').textContent=fmtLen(D);
-    $('edgePowerVal').textContent=fmtPct(edge);
-    $('surfaceReflectVal').textContent=fmtPct(o.R);
-    $('surfaceEnterVal').textContent=fmtPct(o.T);
-    $('criticalVal').textContent=band==='xray'?(o.critical.toFixed(3)+'° grazing'):'—';
-    $('tVal').textContent=o.tAbs<1e-3?sci(o.tAbs,2):o.tAbs.toFixed(3);
-    $('ehVal').textContent=semi?(band==='visible'?'1':(band==='xray'?'≈'+Math.round(1e4/WehSi):'0')):'—';
+    TX.$1=fmtE(p);
+    TX.$1=m.type==='metal'?'yok · d→sp ≈'+m.interband.toFixed(1)+' eV':gap.toFixed(2)+' eV';
+    TX.$1=isFinite(ratio)?(ratio<.001?sci(ratio,2):ratio.toFixed(2)):'—';
+    TX.$1=fmtLen(bnd().lambda);
+    TX.$1=fmtLen(Lp);
+    TX.$1=fmtLen(o.Lperp);
+    TX.$1=fmtLen(D);
+    TX.$1=fmtPct(edge);
+    TX.$1=fmtPct(o.R);
+    TX.$1=fmtPct(o.T);
+    TX.$1=band==='xray'?(o.critical.toFixed(3)+'° grazing'):'—';
+    TX.$1=o.tAbs<1e-3?sci(o.tAbs,2):o.tAbs.toFixed(3);
+    TX.$1=semi?(band==='visible'?'1':(band==='xray'?'≈'+Math.round(1e4/WehSi):'0')):'—';
 
     let pair='Hayır',carrier='polarizasyon',status='',flow='',mech='polarization',attModel=band==='xray'?'Beer–Lambert / foton akısı':'E∝e^(−z/2L⊥)';
     if(semi){
@@ -998,18 +1008,18 @@
     status+=surfaceSummary;
     if(lf&&Lp>1e-3)status+=' Not: R yarı-sonsuz ortam içindir; numune Lₚ’den inceyse ('+(semi?'ör. 0.5 mm Si pul':'ör. ince bir levha')+'; içerideki dalga boyu ≈'+fmtLen(bnd().lambda/o.N.re)+') arka yüzey yansımalarıyla ince-levha (Fabry–Pérot) problemi oluşur.';
 
-    $('pairVal').textContent=pair;
-    $('carrierVal').textContent=carrier;
-    $('statusText').textContent=status;
-    $('flowText').innerHTML=flow;
-    $('electronCount').textContent=carr.e;
-    $('holeCount').textContent=carr.h;
-    $('fieldPeriod').textContent=fmtTime(1/bnd().f);
-    $('mechanism').textContent=mech;
-    $('attenuationModel').textContent=attModel;
-    $('sourceVal').textContent=m.source[band];
-    $('sceneTitle').textContent=bnd().label+' · '+m.label+' · nano elektronik görünüm';
-    $('sceneSubtitle').textContent='Yüzey yansıması + malzeme içi elektronik cevap ve zayıflama.';
+    TX.$1=pair;
+    TX.$1=carrier;
+    TX.$1=status;
+    HX.$1=flow;
+    TX.$1=carr.e;
+    TX.$1=carr.h;
+    TX.$1=fmtTime(1/bnd().f);
+    TX.$1=mech;
+    TX.$1=attModel;
+    TX.$1=m.source[band];
+    TX.$1=bnd().label+' · '+m.label+' · nano elektronik görünüm';
+    TX.$1='Yüzey yansıması + malzeme içi elektronik cevap ve zayıflama.';
     // Canvas altındaki kısa çizim notu; ayrıntılı fizik açıklaması sağ paneldedir.
     const notes=[];
     if(band!=='xray'){
@@ -1020,12 +1030,18 @@
     }else notes.push(o.evanescent?'evanescent alan L⊥≈'+fmtLen(o.Lperp)+' derinlikte söner':'foton yolları şematik, yatay eksen yüzey-normal derinlik');
     if(G.exaggerated)notes.push('geliş açısı görünür olsun diye abartıldı');
     if(G.tCompressed&&band!=='xray')notes.push('kırılma açısı çizimde '+(O.thetaT*180/Math.PI).toFixed(1)+'° yerine '+(G.tThetaT*180/Math.PI).toFixed(1)+'° çizildi');
-    $('overlayText').innerHTML='<strong>Çizim:</strong> '+notes.join(' · ')+'. <strong>Sağ kenar ('+fmtLen(D)+'):</strong> gelen gücün '+fmtPct(o.T*edge)+' kadarı ulaşır.';
+    HX.$1='<strong>Çizim:</strong> '+notes.join(' · ')+'. <strong>Sağ kenar ('+fmtLen(D)+'):</strong> gelen gücün '+fmtPct(o.T*edge)+' kadarı ulaşır.';
   }
   function frame(ts){
     if(!last)last=ts;const sp=+$('speed').value/10;if(running)time+=Math.min(.05,(ts-last)/1000)*sp;last=ts;
     O=surfaceOptics();layout();W=waveScale(G.span);
-    updateUI();drawScene();drawBands();drawReflectionMechanism();requestAnimationFrame(frame);
+    // Ekran dışındaki canvas'lar çizilmez (mobilde uzun sayfa → gereksiz GPU/CPU yükü yok).
+    updateUI();if(vis.nanoCanvas)drawScene();if(vis.bandCanvas)drawBands();if(vis.reflectionCanvas)drawReflectionMechanism();requestAnimationFrame(frame);
+  }
+  const vis={nanoCanvas:true,bandCanvas:true,reflectionCanvas:true};
+  if(typeof IntersectionObserver!=='undefined'){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{vis[e.target.id]=e.isIntersecting}),{rootMargin:'120px'});
+    [nano,bandCanvas,reflectionCanvas].forEach(c=>io.observe(c));
   }
   root.querySelectorAll('[data-band]').forEach(btn=>btn.addEventListener('click',()=>{
     band=btn.dataset.band;
@@ -1064,7 +1080,10 @@
     $('reflectionLayers').value=8;$('reflectionMotion').value=100;$('huygensSources').value=17;reflectionMode='steady';updateReflectionModeUI();
     root.querySelectorAll('[data-band]').forEach(b=>b.classList.toggle('active',b.dataset.band==='rf'));time=0;
   });
-  window.addEventListener('resize',resize);resize();updateReflectionModeUI();requestAnimationFrame(frame);
+  window.addEventListener('resize',resize);
+  // Yerleşim değişimleri (kırılma noktası, döndürme, yazı tipi yüklenmesi) için de canvas çözünürlüğünü güncelle.
+  if(typeof ResizeObserver!=='undefined'){let rq=0;const ro=new ResizeObserver(()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;resize()})});[nano,bandCanvas,reflectionCanvas].forEach(c=>ro.observe(c))}
+  resize();updateReflectionModeUI();requestAnimationFrame(frame);
 })();
 </script>
 </body>
