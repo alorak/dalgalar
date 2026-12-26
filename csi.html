@@ -33,7 +33,9 @@
     .tensor{font:700 .76rem "SFMono-Regular",Consolas,monospace;background:#eef4ff;color:#315b8c;border-radius:9px;padding:8px 10px;display:inline-block;margin-top:5px}
     .note{margin-top:16px;padding:13px 15px;border-left:4px solid #d18c31;background:#fff8e8;border-radius:0 12px 12px 0;color:#71490f;font-size:.82rem}
     @media(max-width:1000px){.intro,.layout{grid-template-columns:1fr}.panel{order:-1}.metrics{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}.ml-grid{grid-template-columns:1fr}}
-    @media(max-width:700px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.freqs,.metrics,.flow,.infos,.plots{grid-template-columns:1fr}.plot:first-child{border-right:0;border-bottom:1px solid var(--line)}}
+    @media(max-width:700px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.freqs,.flow,.infos,.plots{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.plot:first-child{border-right:0;border-bottom:1px solid var(--line)}.legend{left:10px;right:10px;top:10px;max-width:none}.overlay{position:static;max-width:none;border-radius:0;background:#0b1a30}.plot,.delay{padding:10px 8px}}
+    @media(max-width:380px){.metrics{grid-template-columns:1fr}}
+    @media(pointer:coarse){.control input[type=range]{height:34px}.actions button,.freq,select{min-height:44px}.switch{min-height:40px}.switch input{width:22px;height:22px;flex:none}}
   </style>
 </head>
 <body>
@@ -72,18 +74,20 @@
 
     <aside class="panel">
       <h2>CSI kanal modeli</h2>
-      <div class="control"><label for="bandwidth">Bant genişliği</label><select id="bandwidth"><option value="20">20 MHz · 64 FFT</option><option value="40">40 MHz · 128 FFT</option><option value="80">80 MHz · 256 FFT</option></select></div>
+      <div class="control"><label for="bandwidth">Bant genişliği</label><select id="bandwidth"><option value="20">20 MHz · 64 FFT · Δf 312.5 kHz (HT)</option><option value="40">40 MHz · 128 FFT · Δf 312.5 kHz (HT)</option><option value="80">80 MHz · 256 FFT · Δf 312.5 kHz (VHT)</option><option value="20he">20 MHz · 256 FFT · Δf 78.125 kHz (HE/11ax)</option><option value="40he">40 MHz · 512 FFT · Δf 78.125 kHz (HE/11ax)</option><option value="80he">80 MHz · 1024 FFT · Δf 78.125 kHz (HE/11ax)</option></select></div>
       <div class="control"><label>TX–RX mesafesi <output id="distanceOut">8.0 m</output></label><input id="distance" type="range" min="1" max="30" step=".1" value="8"></div>
       <div class="control"><label>Yol-1 göreli alan katsayısı ρ₁ <output id="reflOut">0.60</output></label><input id="reflection" type="range" min="0" max="90" step="1" value="60"></div>
       <div class="control"><label>Yansıma ek yol ΔR₁ <output id="excessOut">1.20 m</output></label><input id="excess" type="range" min="0" max="500" step="1" value="120"></div>
       <div class="control"><label>Hareket genliği <output id="motionOut">3.0 cm</output></label><input id="motion" type="range" min="0" max="30" step="1" value="3"></div>
       <div class="control"><label>Hareket hızı <output id="speedOut">0.40 Hz</output></label><input id="speed" type="range" min="0" max="150" step="1" value="40"></div>
       <div class="control"><label>Yol-2 göreli alan katsayısı ρ₂ <output id="refl2Out">0.25</output></label><input id="reflection2" type="range" min="0" max="60" step="1" value="25"></div>
-      <div class="control"><label>İkinci yol ek mesafe <output id="excess2Out">3.00 m</output></label><input id="excess2" type="range" min="0" max="800" step="1" value="300"></div>
+      <div class="control"><label>İkinci yol ek mesafe <output id="excess2Out">3.00 m</output></label><input id="excess2" type="range" min="0" max="3000" step="1" value="300"></div>
       <div class="control"><label>Ölçüm ortak faz ofseti <output id="phaseOffsetOut">55°</output></label><input id="phaseOffset" type="range" min="-180" max="180" step="1" value="55"></div>
       <div class="control"><label>Ölçüm timing ofseti <output id="timingOffsetOut">80 ns</output></label><input id="timingOffset" type="range" min="0" max="200" step="1" value="80"></div>
-      <label class="switch"><input id="calibratePhase" type="checkbox"> Ortak faz ofsetini kaldır</label>
-      <label class="switch"><input id="calibrateSlope" type="checkbox"> Lineer timing faz eğimini kaldır</label>
+      <label class="switch"><input id="calibratePhase" type="checkbox"> Ortak faz ofsetini kaldır (bilinen değer · ideal)</label>
+      <label class="switch"><input id="calibrateSlope" type="checkbox"> Lineer timing faz eğimini kaldır (bilinen değer · ideal)</label>
+      <label class="switch"><input id="sanitize" type="checkbox"> Pratik sanitizasyon: fazdan en-küçük-kareler doğrusu (eğim + ofset) çıkar</label>
+      <label class="switch"><input id="occupiedOnly" type="checkbox"> Yalnız dolu alt taşıyıcılar (DC/koruma boş)</label>
       <div class="actions"><button id="pauseBtn" type="button">Duraklat</button><button id="resetBtn" class="alt" type="button">Sıfırla</button></div>
       <div class="status" id="statusText">Ham CSI fazı kanal geometrisine ek olarak ölçüm zinciri faz ofsetleri içerebilir.</div>
     </aside>
@@ -91,14 +95,14 @@
 
   <section class="flow">
     <article class="step"><b>1</b><h3>OFDM alt taşıyıcıları</h3><p>Geniş bant kanal, birbirine yakın birçok dar bant frekans örneğiyle ölçülür.</p><div class="formula">fₖ=f_c+kΔf</div></article>
-    <article class="step"><b>2</b><h3>Her yol faz taşır</h3><p>Bir yolun göreli gecikmesi, her alt taşıyıcıda farklı kompleks faz döndürür. Bu sayfada direkt yolun ortak genliği ve ortak gecikmesi faktörlenerek H normalize edilir.</p><div class="formula">Hrel,k=1+Σ ρₚ e^(−j2πfₖΔτₚ)</div></article>
+    <article class="step"><b>2</b><h3>Her yol faz taşır</h3><p>Bir yolun göreli gecikmesi, her alt taşıyıcıda farklı kompleks faz döndürür. Bu sayfada direkt yolun ortak genliği ve ortak gecikmesi faktörlenerek H normalize edilir.</p><div class="formula">Hrel,k=1+Σ aₚ e^(−j2πfₖΔτₚ)</div></article>
     <article class="step"><b>3</b><h3>CSI genlik + faz olur</h3><p>Frekansa göre çukurlar, tepeler ve faz eğimi çoklu yol geometrisinin izini taşır.</p><div class="formula">Hₖ=Aₖe^(jφₖ)</div></article>
     <article class="step"><b>4</b><h3>Gecikme alanına geçilebilir</h3><p>Frekans örneklerinin ters dönüşümü, farklı gecikmeli yolların yaklaşık profilini verir.</p><div class="formula">h(τ)≈IFFT{Hₖ}</div></article>
   </section>
 
   <section class="infos">
     <article class="info"><h3>CSI neden RSSI'den daha zengin?</h3><p>RSSI bütün kanal bilgisini tek güce indirger; CSI frekans eksenindeki yapıyı korur.</p><ul><li>alt taşıyıcı başına genlik</li><li>alt taşıyıcı başına faz</li><li>frekans-seçici fading</li><li>MIMO sistemlerde anten çifti başına H<sub>r,t,k</sub></li></ul></article>
-    <article class="info"><h3>Ham CSI fazına neden dikkat?</h3><p>Ölçülen faz yalnız geometrik yayılım değildir. Paket/simge bazlı ortak faz dönüşü ve alt taşıyıcı indeksine göre yaklaşık lineer faz eğimi eklenebilir.</p><ul><li>residual CFO / common phase error → paket/simge ortak faz dönüşü</li><li>sampling/timing offset ve packet-detection delay → alt taşıyıcılar boyunca faz eğimi</li><li>SFO → bu eğimin paketler arasında değişmesine yol açabilir</li><li>RF zinciri sabit faz farkları</li><li>cihaz/driver'a özgü kalibrasyon</li></ul></article>
+    <article class="info"><h3>Ham CSI fazına neden dikkat?</h3><p>Ölçülen faz yalnız geometrik yayılım değildir. Paket/simge bazlı ortak faz dönüşü ve alt taşıyıcı indeksine göre yaklaşık lineer faz eğimi eklenebilir.</p><ul><li>CFO ε: fazı zamanla 2πεt döndürür; tüm alt taşıyıcılara ortak olduğu için paketten pakete rastgele bir ortak faz gibi görünür (düzeltilmezse ICI de üretir)</li><li>STO/packet-detection delay τ: alt taşıyıcı k’da −2πkΔfτ, yani k’ya göre doğrusal faz eğimi (n örneklik kayma → eğim −2πn/N rad/taşıyıcı)</li><li>SFO → bu eğimin paketler arasında değişmesine yol açabilir</li><li>RF zinciri sabit faz farkları</li><li>cihaz/driver'a özgü kalibrasyon</li></ul><p style="margin-top:8px">Pratikte bu ofsetlerin değeri bilinmez; yaygın yöntem açılmış fazdan k’ya göre en-küçük-kareler doğrusu (eğim + ofset) çıkarmaktır. Bu işlem STO ile birlikte kanalın kendi ortalama gecikme eğimini de siler: mutlak ToF kaybolur, yollar arası göreli yapı kalır.</p></article>
   </section>
 
 
@@ -108,9 +112,9 @@
       <h3>CSV · bir satır = packet × TX chain × RX chain × subcarrier</h3>
       <div class="csv-legend"><span><i class="csv-key m"></i>ölçülen / ham</span><span><i class="csv-key meta"></i>metadata</span><span><i class="csv-key derived"></i>türetilmiş</span><span><i class="csv-key target"></i>ground-truth / hedef</span></div>
       <div class="csv-box"><pre><code><span class="h">timestamp_ns,packet_id,fc_mhz,bandwidth_mhz,subcarrier_idx,subcarrier_hz,tx_ant,rx_ant,csi_real,csi_imag,amp_db,phase_raw_rad,phase_cal_rad,rssi_dbm,noise_dbm,agc_db,label</span>
-<span class="md">1710000000000000,2201,5180,20,-28,5171250000,0,0,</span><span class="mv">0.812,-0.144,</span><span class="dv">-1.67,-0.176,-0.041,</span><span class="mv">-48.2,-93.1,</span><span class="md">31,</span><span class="tg">empty</span>
-<span class="md">1710000000000000,2201,5180,20,-27,5171562500,0,0,</span><span class="mv">0.744,-0.263,</span><span class="dv">-2.06,-0.340,-0.205,</span><span class="mv">-48.2,-93.1,</span><span class="md">31,</span><span class="tg">empty</span>
-<span class="md">1710000000080000,2202,5180,20,-28,5171250000,0,0,</span><span class="mv">0.681,-0.391,</span><span class="dv">-2.19,-0.521,-0.082,</span><span class="mv">-49.0,-93.0,</span><span class="md">31,</span><span class="tg">person_moving</span></code></pre></div>
+<span class="md">1710000000000000000,2201,5180,20,-28,5171250000,0,0,</span><span class="mv">0.812,-0.144,</span><span class="dv">-1.67,-0.176,-0.041,</span><span class="mv">-48.2,-93.1,</span><span class="md">31,</span><span class="tg">empty</span>
+<span class="md">1710000000000000000,2201,5180,20,-27,5171562500,0,0,</span><span class="mv">0.744,-0.263,</span><span class="dv">-2.06,-0.340,-0.205,</span><span class="mv">-48.2,-93.1,</span><span class="md">31,</span><span class="tg">empty</span>
+<span class="md">1710000000080000000,2202,5180,20,-28,5171250000,0,0,</span><span class="mv">0.681,-0.391,</span><span class="dv">-2.10,-0.521,-0.082,</span><span class="mv">-49.0,-93.0,</span><span class="md">31,</span><span class="tg">person_moving</span></code></pre></div>
       <p><code>csi_real</code> ve <code>csi_imag</code> temel kompleks örnektir. <code>amp_db</code> ve faz sütunları bunlardan türetilebilir. Depolama alanı önemliyse türetilmiş sütunları tekrar saklamak zorunlu değildir. CSV eğitim ve inceleme için okunaklıdır; büyük CSI veri setlerinde Parquet, HDF5 veya NumPy/NPZ gibi kolon/tensor dostu biçimler daha verimli olur.</p>
     </article>
     <article class="data-card">
@@ -164,19 +168,19 @@
   </section>
 
   <div class="note"><strong>Çözünürlük ve aliasing:</strong> İdeal, sürekli ve tam bant örneklemede gecikme ayırma ölçeği yaklaşık Δτ≈1/B’dir. 20 MHz için ~50 ns, 80 MHz için ~12.5 ns. Alt taşıyıcı aralığı ise gecikme alanının periyodunu belirler: T<sub>alias</sub>=1/Δf. Bu değer “kanal bu gecikmeye kadar sorunsuz çalışır” anlamına gelmez; gerçek OFDM’de cyclic prefix ve kanal kestiricisinin penceresi ayrı sınırlardır. Guard/DC/null taşıyıcılar ve pencereleme gerçek çözünürlüğü ideal 1/B’den kötüleştirebilir.</div>
-  <div class="note"><strong>OFDM numerolojisi:</strong> Bu sayfa öğretici olarak 312.5 kHz’lik ideal, eşit aralıklı bir frekans ızgarası kullanır; bu legacy/HT/VHT kanal-estimation yapılarıyla uyumlu bir örnektir. Gerçek Wi-Fi CSI çıktısında bütün FFT binleri raporlanmaz; occupied/pilot/DC/guard taşıyıcılar ve HE/EHT alanlarındaki farklı numerolojiler cihaz/PHY’ye göre değişebilir.</div><div class="note"><strong>CSI ölçeği ve RSSI ilişkisi:</strong> Buradaki H normalize edilmiş göreli kanal cevabıdır. Gerçek donanımda ham CSI genliği AGC ve sayısal ölçeklemeye bağlı olabilir; mutlak alınan güçle ilişkilendirmek için RSSI/AGC veya cihaz-özel kalibrasyon gerekebilir. Bu nedenle “CSI genliği 0 dB” doğrudan “0 dBm aldım” demek değildir.</div><div class="note"><strong>CSI ancak kestirilebildiği kadar iyidir:</strong> Bu simülasyon gürültüsüz kanal kestirimi kullanır. Gerçek pakette düşük SNR, AGC doyumu, quantization ve estimator hatası H<sub>k</sub> genlik/fazını bozar; paket hiç decode/estimate edilemiyorsa CSI örneği de eksik olabilir.</div><div class="note"><strong>Fazın güvenilirliği:</strong> |H<sub>k</sub>| derin bir fading null’una yaklaştığında kompleks örnek orijine yaklaşır; küçük gürültü bile fazı büyük miktarda oynatabilir. Bu yüzden gerçek CSI analizinde faz genellikle düşük-SNR/derin-null alt taşıyıcılarında ağırlıklandırılır veya elenir.</div><div class="note"><strong>Frekans ve kanal planı:</strong> Üstteki 2.412 / 5.18 / 5.805 GHz düğmeleri merkez frekans örnekleridir. Bant genişliği seçimi matematiksel OFDM modeli için serbest bırakılmıştır; her merkez-frekans/bant-genişliği kombinasyonu gerçek bir 802.11 kanal planını temsil etmeyebilir.</div><div class="note"><strong>Simülasyon sınırı:</strong> Buradaki CSI, ideal OFDM kanal katsayısı modelidir. Gerçek cihazlarda hangi alt taşıyıcıların raporlandığı, nicemleme, AGC, pilot/DC/guard taşıyıcılar, MIMO zincirleri ve faz kalibrasyonu chipset/firmware/driver'a bağlıdır.</div>
+  <div class="note"><strong>OFDM numerolojisi ve alt taşıyıcı indeksleri:</strong> 802.11a/g/n/ac’de Δf=20 MHz/64=312.5 kHz (yararlı simge süresi 1/Δf=3.2 µs); 802.11ax/be (HE/EHT) aynı bantta 4 kat sık ızgara kullanır: Δf=78.125 kHz (12.8 µs) ve 20/40/80 MHz için 256/512/1024 FFT. Bütün FFT binleri dolu değildir: HT20 k=±1…±28 (56), HT40 ±2…±58 (114), VHT80 ±2…±122 (242), HE20 ±2…±122 (242), HE40 ±3…±244 (484), HE80 ±3…±500 (996) dolu; DC ve kenar koruma taşıyıcıları boştur. “Yalnız dolu alt taşıyıcılar” seçeneği bu planı uygular; boşluklar gecikme profilinde yan lobları artırır. Bazı araçlar ayrıca gruplanmış alt küme raporlar (ör. Intel 5300: 30 grup). Δf küçüldükçe gecikme alias periyodu 1/Δf uzar (3.2 → 12.8 µs), ama çözünürlük yine ≈1/B’dir.</div><div class="note"><strong>CSI ölçeği ve RSSI ilişkisi:</strong> Buradaki H normalize edilmiş göreli kanal cevabıdır. Gerçek donanımda ham CSI genliği AGC ve sayısal ölçeklemeye bağlı olabilir; mutlak alınan güçle ilişkilendirmek için RSSI/AGC veya cihaz-özel kalibrasyon gerekebilir. Bu nedenle “CSI genliği 0 dB” doğrudan “0 dBm aldım” demek değildir.</div><div class="note"><strong>CSI ancak kestirilebildiği kadar iyidir:</strong> Bu simülasyon gürültüsüz kanal kestirimi kullanır. Gerçek pakette düşük SNR, AGC doyumu, quantization ve estimator hatası H<sub>k</sub> genlik/fazını bozar; paket hiç decode/estimate edilemiyorsa CSI örneği de eksik olabilir.</div><div class="note"><strong>Fazın güvenilirliği:</strong> |H<sub>k</sub>| derin bir fading null’una yaklaştığında kompleks örnek orijine yaklaşır; küçük gürültü bile fazı büyük miktarda oynatabilir. Bu yüzden gerçek CSI analizinde faz genellikle düşük-SNR/derin-null alt taşıyıcılarında ağırlıklandırılır veya elenir.</div><div class="note"><strong>Frekans ve kanal planı:</strong> Üstteki 2.412 / 5.18 / 5.805 GHz düğmeleri merkez frekans örnekleridir. Bant genişliği seçimi matematiksel OFDM modeli için serbest bırakılmıştır; her merkez-frekans/bant-genişliği kombinasyonu gerçek bir 802.11 kanal planını temsil etmeyebilir.</div><div class="note"><strong>Simülasyon sınırı:</strong> Buradaki CSI, ideal OFDM kanal katsayısı modelidir. Gerçek cihazlarda hangi alt taşıyıcıların raporlandığı, nicemleme, AGC, pilot/DC/guard taşıyıcılar, MIMO zincirleri ve faz kalibrasyonu chipset/firmware/driver'a bağlıdır.</div>
 </main>
 
 <script>
 (function(){
-  const root=document,c0=299792458,dpr=Math.min(window.devicePixelRatio||1,2);
+  const root=document,c0=299792458;let dpr=Math.min(window.devicePixelRatio||1,2);
   const sc=root.getElementById('scene'),sctx=sc.getContext('2d'),amp=root.getElementById('ampPlot'),actx=amp.getContext('2d'),phase=root.getElementById('phasePlot'),pctx=phase.getContext('2d'),delay=root.getElementById('delayPlot'),dctx=delay.getContext('2d');
-  let fc=5.18e9,running=true,t=0,last=0;
+  let fc=5.18e9,running=true,t=0,last=0,lastUi=0,dirty=true,visible=true;
   function resizeOne(c,cc,h){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0)}
-  function resize(){resizeOne(sc,sctx,260);resizeOne(amp,actx,230);resizeOne(phase,pctx,230);resizeOne(delay,dctx,190)}
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);dirty=true;resizeOne(sc,sctx,260);resizeOne(amp,actx,230);resizeOne(phase,pctx,230);resizeOne(delay,dctx,190)}
   function distance(){return +root.getElementById('distance').value}
   function params(time){
-    const B=+root.getElementById('bandwidth').value*1e6,N=Math.round(B/312500),df=B/N,d=distance(),rho1=+root.getElementById('reflection').value/100,rho2=+root.getElementById('reflection2').value/100;
+    const bw=root.getElementById('bandwidth').value,he=/he$/.test(bw),B=parseFloat(bw)*1e6,N=Math.round(B/(he?78125:312500)),df=B/N,d=distance(),rho1=+root.getElementById('reflection').value/100,rho2=+root.getElementById('reflection2').value/100;
     const motion=+root.getElementById('motion').value/100,speed=+root.getElementById('speed').value/100;
     const dr1=Math.max(0,+root.getElementById('excess').value/100+motion*Math.sin(2*Math.PI*speed*time)),dr2=Math.max(0,+root.getElementById('excess2').value/100);
     const tau0=d/c0,tau1=dr1/c0,tau2=dr2/c0;
@@ -184,11 +188,20 @@
     // retain a geometric 1/r field scaling relative to the direct path.
     const a1=rho1*d/(d+dr1),a2=rho2*d/(d+dr2);
     const measurePhase=(+root.getElementById('phaseOffset').value)*Math.PI/180,timingOffset=+root.getElementById('timingOffset').value*1e-9;
-    const cal=root.getElementById('calibratePhase').checked,calSlope=root.getElementById('calibrateSlope').checked;
-    return {B,N,df,d,rho1,rho2,a1,a2,dr1,dr2,tau0,tau1,tau2,measurePhase,timingOffset,cal,calSlope};
+    const cal=root.getElementById('calibratePhase').checked,calSlope=root.getElementById('calibrateSlope').checked,san=root.getElementById('sanitize').checked,occ=root.getElementById('occupiedOnly').checked;
+    return {bw,he,B,N,df,d,rho1,rho2,a1,a2,dr1,dr2,tau0,tau1,tau2,measurePhase,timingOffset,cal,calSlope,san,occ};
   }
+  // Occupied (data+pilot) tones of 802.11n/ac/ax: |k| from kin to kout, DC and edge guards empty.
+  // HT20 ±1..±28 (56), HT40 ±2..±58 (114), VHT80 ±2..±122 (242), HE20 ±2..±122 (242), HE40 ±3..±244 (484), HE80 ±3..±500 (996).
+  const PLAN={'20':[1,28],'40':[2,58],'80':[2,122],'20he':[2,122],'40he':[3,244],'80he':[3,500]};
+  function occupied(q){const pl=PLAN[q.bw]||[0,q.N/2],o=[];for(let i=0;i<q.N;i++){const a=Math.abs(i-q.N/2);o.push(a>=pl[0]&&a<=pl[1])}return o}
+  // Practical phase sanitization: unwrap over used tones, least-squares fit φ≈a·k+b, subtract (|H| unchanged).
+  function sanitize(H,used,N){const idx=[];for(let i=0;i<N;i++)if(used[i])idx.push(i);if(idx.length<2)return {a:0,b:0};
+    const u=[];let prev=0;idx.forEach((i,j)=>{let v=Math.atan2(H[i].im,H[i].re);if(j){while(v-prev>Math.PI)v-=2*Math.PI;while(v-prev<-Math.PI)v+=2*Math.PI}u.push(v);prev=v});
+    let km=0,um=0;idx.forEach((i,j)=>{km+=i-N/2;um+=u[j]});km/=idx.length;um/=idx.length;let sxy=0,sxx=0;idx.forEach((i,j)=>{const k=i-N/2;sxy+=(k-km)*(u[j]-um);sxx+=(k-km)*(k-km)});
+    const a=sxy/sxx,b=um-a*km;for(let i=0;i<N;i++){const m=-(a*(i-N/2)+b),c=Math.cos(m),s=Math.sin(m),re=H[i].re*c-H[i].im*s,im=H[i].re*s+H[i].im*c;H[i].re=re;H[i].im=im}return {a,b}}
   function channel(q){
-    const H=[],amps=[],phases=[];let sumP=0,minDb=1e9,maxDb=-1e9;
+    const H=[],amps=[],phases=[],used=q.occ?occupied(q):new Array(q.N).fill(true);let sumP=0,minDb=1e9,maxDb=-1e9,nUsed=0;
     for(let i=0;i<q.N;i++){
       const k=i-q.N/2,f=fc+k*q.df,fb=k*q.df;
       const ph1=-2*Math.PI*f*q.tau1,ph2=-2*Math.PI*f*q.tau2;
@@ -196,10 +209,22 @@
       // Measurement chain: packet/symbol common phase + timing/PDD/SFO-like linear slope.
       const common=q.cal?0:q.measurePhase,timing=q.calSlope?0:q.timingOffset,mphase=common-2*Math.PI*fb*timing;
       const cr=Math.cos(mphase),ci=Math.sin(mphase),rr=re*cr-im*ci,ii=re*ci+im*cr;re=rr;im=ii;
-      const p=re*re+im*im,aDb=10*Math.log10(Math.max(p,1e-12)),ph=Math.atan2(im,re);
-      H.push({re,im,f,k});amps.push(aDb);phases.push(ph);sumP+=p;minDb=Math.min(minDb,aDb);maxDb=Math.max(maxDb,aDb);
+      H.push({re,im,f,k});
     }
-    return {H,amps,phases,avgP:sumP/q.N,ripple:maxDb-minDb,minDb,maxDb};
+    const fit=q.san?sanitize(H,used,q.N):{a:0,b:0};
+    for(let i=0;i<q.N;i++){const re=H[i].re,im=H[i].im,p=re*re+im*im,aDb=10*Math.log10(Math.max(p,1e-12));amps.push(aDb);phases.push(Math.atan2(im,re));
+      if(used[i]){sumP+=p;nUsed++;minDb=Math.min(minDb,aDb);maxDb=Math.max(maxDb,aDb)}}
+    // fitted slope a [rad/subcarrier] ↔ delay: φ=−2π kΔf τ  ⇒  τ_fit=−a/(2πΔf)
+    return {H,amps,phases,used,nUsed,fitTau:-fit.a/(2*Math.PI*q.df),fitPhase:fit.b,avgP:sumP/nUsed,ripple:maxDb-minDb,minDb,maxDb};
+  }
+  // Delay profile |h(τ)|² ≈ |(1/M)Σ_used H_k e^{+j2πkΔfτ}|²; trig table cached for the plot grid.
+  let trigKey='',trigC=null,trigS=null;
+  function delayProfile(q,ch,taus){
+    const key=q.N+'|'+q.df+'|'+taus.length+'|'+taus[0]+'|'+taus[taus.length-1];
+    if(key!==trigKey){trigKey=key;trigC=new Float64Array(taus.length*q.N);trigS=new Float64Array(taus.length*q.N);for(let j=0;j<taus.length;j++)for(let i=0;i<q.N;i++){const a=2*Math.PI*(i-q.N/2)*q.df*taus[j];trigC[j*q.N+i]=Math.cos(a);trigS[j*q.N+i]=Math.sin(a)}}
+    const out=new Array(taus.length),M2=ch.nUsed*ch.nUsed;
+    for(let j=0;j<taus.length;j++){let re=0,im=0;const o=j*q.N;for(let i=0;i<q.N;i++){if(!ch.used[i])continue;const c=trigC[o+i],s=trigS[o+i],hr=ch.H[i].re,hi=ch.H[i].im;re+=hr*c-hi*s;im+=hr*s+hi*c}out[j]=(re*re+im*im)/M2}
+    return out;
   }
   function delayStats(q){
     const ps=[1,q.a1*q.a1,q.a2*q.a2],taus=[0,q.tau1,q.tau2],sum=ps.reduce((a,b)=>a+b,0),mean=ps.reduce((a,p,i)=>a+p*taus[i],0)/sum;
@@ -224,41 +249,48 @@
   function drawAmp(q,ch){
     const r=amp.getBoundingClientRect(),w=r.width,h=r.height;actx.clearRect(0,0,w,h);actx.fillStyle='#fbfcfe';actx.fillRect(0,0,w,h);const L=42,R=w-12,T=14,B=h-27,min=Math.floor(ch.minDb/5)*5-2,max=Math.ceil(ch.maxDb/5)*5+2;
     axes(actx,w,h,L,T,R,B,'CSI amplitude · 20 log₁₀|Hₖ|',[{label:max.toFixed(0)},{label:((max+min)/2).toFixed(0)},{label:min.toFixed(0)}]);
-    actx.strokeStyle='#6845c6';actx.lineWidth=1.7;actx.beginPath();ch.amps.forEach((v,i)=>{const x=L+(R-L)*i/(q.N-1),y=T+(max-v)/(max-min)*(B-T);if(i===0)actx.moveTo(x,y);else actx.lineTo(x,y)});actx.stroke();
+    actx.strokeStyle='#6845c6';actx.lineWidth=1.7;actx.beginPath();let pen=false;ch.amps.forEach((v,i)=>{if(!ch.used[i]){pen=false;return}const x=L+(R-L)*i/(q.N-1),y=T+(max-v)/(max-min)*(B-T);if(!pen){actx.moveTo(x,y);pen=true}else actx.lineTo(x,y)});actx.stroke();
     actx.fillStyle='#6a7a8d';actx.font='10px system-ui';actx.fillText('−B/2',L,B+17);actx.fillText('f_c',((L+R)/2)-7,B+17);actx.fillText('+B/2',R-28,B+17);
   }
   function unwrap(phases){const out=[phases[0]];for(let i=1;i<phases.length;i++){let v=phases[i],prev=out[i-1];while(v-prev>Math.PI)v-=2*Math.PI;while(v-prev<-Math.PI)v+=2*Math.PI;out.push(v)}return out}
   function drawPhase(q,ch){
-    const vals=unwrap(ch.phases),min=Math.min(...vals),max=Math.max(...vals),r=phase.getBoundingClientRect(),w=r.width,h=r.height;pctx.clearRect(0,0,w,h);pctx.fillStyle='#fbfcfe';pctx.fillRect(0,0,w,h);const L=42,R=w-12,T=14,B=h-27,pad=Math.max(.25,(max-min)*.08),lo=min-pad,hi=max+pad;
-    const phaseTitle=(q.cal&&q.calSlope)?'CSI phase · common + lineer ofset kaldırılmış':((q.cal||q.calSlope)?'CSI phase · kısmi kalibrasyon':'CSI phase · ham / unwrapped');
+    const ui=[];for(let i=0;i<q.N;i++)if(ch.used[i])ui.push(i);const uv=unwrap(ui.map(i=>ch.phases[i])),vals=new Array(q.N).fill(NaN);ui.forEach((i,j)=>vals[i]=uv[j]);let min=Infinity,max=-Infinity;uv.forEach(v=>{if(v<min)min=v;if(v>max)max=v});const r=phase.getBoundingClientRect(),w=r.width,h=r.height;pctx.clearRect(0,0,w,h);pctx.fillStyle='#fbfcfe';pctx.fillRect(0,0,w,h);const L=42,R=w-12,T=14,B=h-27,pad=Math.max(.25,(max-min)*.08),lo=min-pad,hi=max+pad;
+    const phaseTitle=q.san?'CSI phase · LS doğrusu çıkarılmış (sanitize)':(q.cal&&q.calSlope)?'CSI phase · common + lineer ofset kaldırılmış':((q.cal||q.calSlope)?'CSI phase · kısmi kalibrasyon':'CSI phase · ham / unwrapped');
     axes(pctx,w,h,L,T,R,B,phaseTitle,[{label:(hi*180/Math.PI).toFixed(0)+'°'},{label:(((hi+lo)/2)*180/Math.PI).toFixed(0)+'°'},{label:(lo*180/Math.PI).toFixed(0)+'°'}]);
-    pctx.strokeStyle='#2f8b79';pctx.lineWidth=1.7;pctx.beginPath();vals.forEach((v,i)=>{const x=L+(R-L)*i/(q.N-1),y=T+(hi-v)/(hi-lo)*(B-T);if(i===0)pctx.moveTo(x,y);else pctx.lineTo(x,y)});pctx.stroke();pctx.fillStyle='#6a7a8d';pctx.font='10px system-ui';pctx.fillText('−B/2',L,B+17);pctx.fillText('f_c',((L+R)/2)-7,B+17);pctx.fillText('+B/2',R-28,B+17);
+    pctx.strokeStyle='#2f8b79';pctx.lineWidth=1.7;pctx.beginPath();let pen=false;vals.forEach((v,i)=>{if(!ch.used[i]){pen=false;return}const x=L+(R-L)*i/(q.N-1),y=T+(hi-v)/(hi-lo)*(B-T);if(!pen){pctx.moveTo(x,y);pen=true}else pctx.lineTo(x,y)});pctx.stroke();pctx.fillStyle='#6a7a8d';pctx.font='10px system-ui';pctx.fillText('−B/2',L,B+17);pctx.fillText('f_c',((L+R)/2)-7,B+17);pctx.fillText('+B/2',R-28,B+17);
   }
   function drawDelay(q,ch){
-    const r=delay.getBoundingClientRect(),w=r.width,h=r.height;dctx.clearRect(0,0,w,h);dctx.fillStyle='#fff';dctx.fillRect(0,0,w,h);const L=48,R=w-14,T=14,B=h-28,maxTau=Math.min(800e-9,1/q.df),bins=180,vals=[];
-    let vmax=0;for(let j=0;j<bins;j++){const tau=maxTau*j/(bins-1);let re=0,im=0;for(let i=0;i<q.N;i++){const fk=(i-q.N/2)*q.df,ang=2*Math.PI*fk*tau,reH=ch.H[i].re,imH=ch.H[i].im;re+=reH*Math.cos(ang)-imH*Math.sin(ang);im+=reH*Math.sin(ang)+imH*Math.cos(ang)}const p=(re*re+im*im)/(q.N*q.N);vals.push(p);vmax=Math.max(vmax,p)}
+    const r=delay.getBoundingClientRect(),w=r.width,h=r.height;dctx.clearRect(0,0,w,h);dctx.fillStyle='#fff';dctx.fillRect(0,0,w,h);const L=48,R=w-14,T=14,B=h-28,tMin=-100e-9,tMax=Math.min(700e-9,1/q.df+tMin),bins=200,taus=[];
+    for(let j=0;j<bins;j++)taus.push(tMin+(tMax-tMin)*j/(bins-1));const vals=delayProfile(q,ch,taus);let vmax=0;vals.forEach(p=>{if(p>vmax)vmax=p});const X=tau=>L+(R-L)*(tau-tMin)/(tMax-tMin);
     axes(dctx,w,h,L,T,R,B,'Approx. relative CIR / delay profile',[{label:'0 dB'},{label:'−15'},{label:'−30'}]);
-    dctx.strokeStyle='#b0793c';dctx.lineWidth=1.7;dctx.beginPath();vals.forEach((p,i)=>{const db=10*Math.log10(Math.max(p/vmax,1e-3)),x=L+(R-L)*i/(bins-1),y=T+(-db/30)*(B-T);if(i===0)dctx.moveTo(x,y);else dctx.lineTo(x,y)});dctx.stroke();dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText('0 ns',L,B+17);dctx.fillText((maxTau*1e9).toFixed(0)+' ns',R-38,B+17);
-    const shift=q.calSlope?0:q.timingOffset;
+    dctx.strokeStyle='#c9d3e0';dctx.beginPath();dctx.moveTo(X(0),T+12);dctx.lineTo(X(0),B);dctx.stroke();
+    dctx.strokeStyle='#b0793c';dctx.lineWidth=1.7;dctx.beginPath();vals.forEach((p,i)=>{const db=10*Math.log10(Math.max(p/vmax,1e-3)),x=X(taus[i]),y=T+(-db/30)*(B-T);if(i===0)dctx.moveTo(x,y);else dctx.lineTo(x,y)});dctx.stroke();dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText((tMin*1e9).toFixed(0)+' ns',L,B+17);dctx.fillText('0',X(0)-3,B+17);dctx.fillText((tMax*1e9).toFixed(0)+' ns',R-38,B+17);
+    const shift=(q.calSlope?0:q.timingOffset)-(q.san?ch.fitTau:0);
     [{tau:shift,color:'#81d4ff'},{tau:shift+q.tau1,color:'#efae70'},{tau:shift+q.tau2,color:'#b998e8'}].forEach((m)=>{
-      if(m.tau>=0&&m.tau<=maxTau){const x=L+(R-L)*m.tau/maxTau;dctx.strokeStyle=m.color;dctx.setLineDash([4,4]);dctx.beginPath();dctx.moveTo(x,T+16);dctx.lineTo(x,B);dctx.stroke();dctx.setLineDash([])}
+      if(m.tau>=tMin&&m.tau<=tMax){const x=X(m.tau);dctx.strokeStyle=m.color;dctx.setLineDash([4,4]);dctx.beginPath();dctx.moveTo(x,T+16);dctx.lineTo(x,B);dctx.stroke();dctx.setLineDash([])}
     });
-    dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText(q.calSlope?'fiziksel göreli gecikme':'ölçülen gecikme = fiziksel + timing ofseti',L+130,T+9);
+    dctx.fillStyle='#6a7a8d';dctx.font='10px system-ui';dctx.fillText(q.san?'sanitize: gecikmeler τ_fit kadar kaydı':q.calSlope?'fiziksel göreli gecikme':'ölçülen gecikme = fiziksel + timing ofseti',L+150,T+9);
   }
   function update(q,ch,st){
     root.getElementById('distanceOut').value=q.d.toFixed(2)+' m';root.getElementById('reflOut').value=q.rho1.toFixed(2)+' → a₁='+q.a1.toFixed(2);root.getElementById('excessOut').value=q.dr1.toFixed(3)+' m';root.getElementById('motionOut').value=(+root.getElementById('motion').value).toFixed(1)+' cm';root.getElementById('speedOut').value=(+root.getElementById('speed').value/100).toFixed(2)+' Hz';root.getElementById('refl2Out').value=q.rho2.toFixed(2)+' → a₂='+q.a2.toFixed(2);root.getElementById('excess2Out').value=q.dr2.toFixed(2)+' m';root.getElementById('phaseOffsetOut').value=root.getElementById('phaseOffset').value+'°';root.getElementById('timingOffsetOut').value=(q.timingOffset*1e9).toFixed(0)+' ns';
-    root.getElementById('nVal').textContent=q.N;root.getElementById('dfVal').textContent=(q.df/1e3).toFixed(1)+' kHz';root.getElementById('delayResVal').textContent=(1/q.B*1e9).toFixed(1)+' ns';root.getElementById('maxDelayVal').textContent=(1/q.df*1e6).toFixed(2)+' µs';root.getElementById('rmsVal').textContent=(st.rms*1e9).toFixed(2)+' ns';root.getElementById('cohVal').textContent=isFinite(st.coh)?(st.coh/1e6).toFixed(2)+' MHz':'∞';root.getElementById('avgVal').textContent=(10*Math.log10(ch.avgP)).toFixed(2)+' dB';root.getElementById('rippleVal').textContent=ch.ripple.toFixed(2)+' dB';root.getElementById('directDelayVal').textContent=(q.tau0*1e9).toFixed(2)+' ns';root.getElementById('timingVal').textContent=(q.calSlope?0:q.timingOffset*1e9).toFixed(0)+' ns';
-    root.getElementById('sceneTitle').textContent=(fc/1e9).toFixed(3)+' GHz · '+(q.B/1e6).toFixed(0)+' MHz · ideal '+q.N+'-bin grid';
+    root.getElementById('nVal').textContent=q.occ?q.N+' / '+ch.nUsed+' dolu':q.N;root.getElementById('dfVal').textContent=(q.df/1e3).toFixed(q.df<1e5?3:1)+' kHz';root.getElementById('delayResVal').textContent=(1/q.B*1e9).toFixed(1)+' ns';root.getElementById('maxDelayVal').textContent=(1/q.df*1e6).toFixed(2)+' µs';root.getElementById('rmsVal').textContent=(st.rms*1e9).toFixed(2)+' ns';root.getElementById('cohVal').textContent=isFinite(st.coh)?(st.coh/1e6).toFixed(2)+' MHz':'∞';root.getElementById('avgVal').textContent=(10*Math.log10(ch.avgP)).toFixed(2)+' dB';root.getElementById('rippleVal').textContent=ch.ripple.toFixed(2)+' dB';root.getElementById('directDelayVal').textContent=(q.tau0*1e9).toFixed(2)+' ns';root.getElementById('timingVal').textContent=(q.calSlope?0:q.timingOffset*1e9).toFixed(0)+' ns'+(q.san?' · fit '+(ch.fitTau*1e9).toFixed(1)+' ns':'');
+    root.getElementById('sceneTitle').textContent=(fc/1e9).toFixed(3)+' GHz · '+(q.B/1e6).toFixed(0)+' MHz · '+(q.he?'HE ':'')+q.N+' FFT · Δf '+(q.df/1e3).toFixed(q.df<1e5?3:1)+' kHz'+(q.occ?' · '+ch.nUsed+' dolu taşıyıcı':' · ideal tam ızgara');
     let status='Fiziksel kanal: direkt yol ortak genlik/gecikmesi faktörlenmiş göreli H. ';
     if(!q.cal)status+='Ortak ölçüm fazı '+root.getElementById('phaseOffset').value+'° ekli. '; else status+='Ortak faz ofseti kaldırıldı. ';
     if(!q.calSlope)status+='Timing/PDD-benzeri '+(q.timingOffset*1e9).toFixed(0)+' ns lineer faz eğimi ekli.'; else status+='Lineer timing faz eğimi kaldırıldı.';
+    if(q.san)status+=' Sanitize: veriden uydurulan doğru τ_fit='+(ch.fitTau*1e9).toFixed(1)+' ns eğim ve '+(ch.fitPhase*180/Math.PI).toFixed(0)+'° ofset çıkardı; bu, STO ile birlikte kanalın kendi ortalama gecikme eğimini de siler (mutlak ToF kaybolur, göreli yapı kalır).';
     root.getElementById('statusText').textContent=status;
     root.getElementById('overlayText').innerHTML='<strong>CSI:</strong> direkt fiziksel gecikme d/c='+(q.tau0*1e9).toFixed(2)+' ns; bu ortak terim normalize H’den faktörlenmiştir. Hareketli ek yol ΔR₁='+q.dr1.toFixed(3)+' m → Δτ₁='+(q.tau1*1e9).toFixed(2)+' ns. Frekans seçici yapı bu göreli gecikmelerden oluşur.';
   }
-  function frame(ts){if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(running)t+=dt;const q=params(t),ch=channel(q),st=delayStats(q);update(q,ch,st);drawScene(q);drawAmp(q,ch);drawPhase(q,ch);drawDelay(q,ch);requestAnimationFrame(frame)}
-  root.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{fc=+b.dataset.f;root.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('active',x===b))}));
-  root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;this.textContent=running?'Duraklat':'Devam et'});
-  root.getElementById('resetBtn').addEventListener('click',()=>{fc=5.18e9;root.getElementById('bandwidth').value='20';root.getElementById('distance').value=8;root.getElementById('reflection').value=60;root.getElementById('excess').value=120;root.getElementById('motion').value=3;root.getElementById('speed').value=40;root.getElementById('reflection2').value=25;root.getElementById('excess2').value=300;root.getElementById('phaseOffset').value=55;root.getElementById('timingOffset').value=80;root.getElementById('calibratePhase').checked=false;root.getElementById('calibrateSlope').checked=false;t=0;root.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('active',x.dataset.f==='5.18e9'))});
+  // Draw only while visible and (animating or something changed); DOM text refreshed at ~10 Hz.
+  function frame(ts){if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(running&&visible)t+=dt;
+    if(visible&&(running||dirty)){const q=params(t),ch=channel(q),st=delayStats(q);if(dirty||ts-lastUi>100){update(q,ch,st);lastUi=ts}drawScene(q);drawAmp(q,ch);drawPhase(q,ch);drawDelay(q,ch);dirty=false}
+    requestAnimationFrame(frame)}
+  root.addEventListener('input',()=>{dirty=true});root.addEventListener('change',()=>{dirty=true});
+  const card=root.querySelector('.visual-card');if(card&&'IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){dirty=true;last=0}}).observe(card)}
+  root.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{fc=+b.dataset.f;dirty=true;root.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('active',x===b))}));
+  root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;dirty=true;this.textContent=running?'Duraklat':'Devam et'});
+  root.getElementById('resetBtn').addEventListener('click',()=>{fc=5.18e9;root.getElementById('bandwidth').value='20';root.getElementById('distance').value=8;root.getElementById('reflection').value=60;root.getElementById('excess').value=120;root.getElementById('motion').value=3;root.getElementById('speed').value=40;root.getElementById('reflection2').value=25;root.getElementById('excess2').value=300;root.getElementById('phaseOffset').value=55;root.getElementById('timingOffset').value=80;root.getElementById('calibratePhase').checked=false;root.getElementById('calibrateSlope').checked=false;root.getElementById('sanitize').checked=false;root.getElementById('occupiedOnly').checked=false;t=0;dirty=true;root.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('active',x.dataset.f==='5.18e9'))});
   window.addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 })();
 </script>
