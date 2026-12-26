@@ -23,7 +23,7 @@
     .topbar-inner{max-width:1360px;margin:auto;display:flex;gap:18px;align-items:center;padding:12px 20px}
     .brand{font-weight:800;letter-spacing:-.03em;white-space:nowrap}
     .brand span{opacity:.72;font-weight:600}
-    .nav{display:flex;gap:8px;overflow:auto;scrollbar-width:none}
+    .nav{display:flex;gap:8px;overflow:auto;scrollbar-width:none;max-width:100%}
     .nav::-webkit-scrollbar{display:none}
     .nav a{text-decoration:none;font-size:.9rem;padding:8px 11px;border-radius:999px;color:#dce7fb;white-space:nowrap}
     .nav a:hover,.nav a:focus{background:rgba(255,255,255,.12);color:#fff;outline:none}
@@ -799,7 +799,7 @@
           <div class="lab-head"><div><strong>Doppler etkisi: hareketli kaynak</strong><p>Kaynak her periyotta bir dalga cephesi yayar. Önde cepheler sıkışır (f artar), arkada seyrekleşir (f azalır).</p></div><span class="pill">etkileşimli</span></div>
           <div class="canvas-wrap"><canvas id="dopplerCanvas" aria-label="Doppler etkisi animasyonu"></canvas></div>
           <div class="controls two">
-            <div class="control"><label for="dopplerM">Kaynak hızı v<sub>s</sub>/v <output id="dopplerMOut">0.50</output></label><input id="dopplerM" type="range" min="0" max="150" step="5" value="50"></div>
+            <div class="control"><label for="dopplerM"><span>Kaynak hızı v<sub>s</sub>/v</span> <output id="dopplerMOut">0.50</output></label><input id="dopplerM" type="range" min="0" max="150" step="5" value="50"></div>
             <div class="control"><strong style="display:block;font-size:.86rem;margin-bottom:8px">Duran gözlemci</strong><span class="tiny">Önde: <b id="dopplerFront">f′ = 2.00 f</b> · Arkada: <b id="dopplerBack">f′ = 0.67 f</b></span></div>
           </div>
           <div class="readout"><span><b>f′ = f · v/(v ∓ v<sub>s</sub>)</b> (yaklaşan: −, uzaklaşan: +)</span><span id="dopplerInfo">v<sub>s</sub> &lt; v: cepheler iç içe, şok yok</span></div>
@@ -1108,7 +1108,7 @@
         const f=+emFreq.value/10, A=+emAmp.value, md=media[+emMedium.value];
         const p=Fiz.emWave(f,md.n,EM_L0,EM_W0);
         clearBg(ctx,w,h);
-        const mid=h*0.46, ox=70, k=0.5; // eğik izdüşüm: +z (ekrandan dışarı) sol-aşağı
+        const mid=h*0.46, ox=70, k=0.95; // eğik izdüşüm: +z (ekrandan dışarı) sol-aşağı
         const zx=-0.62*k, zy=0.62*k;
         // eksenler
         ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1;
@@ -1120,7 +1120,7 @@
         const Bs=0.55*p.bRatio; // B0 = n·E0/c: gösterimde n ile ölçeklenir
         function phase(x){ return TAU*x/p.lambda - p.omega*t; }
         // B (z yönünde): çubuklar + eğri
-        ctx.strokeStyle='rgba(97,217,255,.35)';ctx.lineWidth=1;
+        ctx.strokeStyle='rgba(97,217,255,.5)';ctx.lineWidth=1;
         for(let x=0;x<=w;x+=12){ const b=Math.sin(phase(x))*A*Bs; ctx.beginPath();ctx.moveTo(x,mid);ctx.lineTo(x+b*zx,mid+b*zy);ctx.stroke(); }
         ctx.strokeStyle='#61d9ff';ctx.lineWidth=2.4;ctx.beginPath();
         for(let x=0;x<=w;x+=3){ const b=Math.sin(phase(x))*A*Bs; if(x===0)ctx.moveTo(x+b*zx,mid+b*zy);else ctx.lineTo(x+b*zx,mid+b*zy); }
