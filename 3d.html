@@ -33,6 +33,7 @@
     .status{margin-top:12px;padding:11px 12px;border-radius:12px;background:#f2efff;border:1px solid #d9cff7;color:#4f3b83;font-size:.82rem}
     .formula{margin-top:14px;padding:13px;border-radius:12px;background:#0d1b30;color:#dce8f8;font:600 .76rem "SFMono-Regular",Consolas,monospace;line-height:1.7}
     .tiny{font-size:.75rem;color:var(--muted);margin:9px 0 0}
+    @media(pointer:coarse){.mode-btn,.btn{min-height:44px}.control input[type=range],.axis-grid input{height:32px}.switchline{min-height:44px}}
     @media(max-width:940px){.layout{grid-template-columns:1fr}.panel{order:-1}.sim-wrap canvas{height:560px}.intro{align-items:flex-start;flex-direction:column}}
     @media(max-width:600px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.sim-wrap canvas{height:460px}.canvas-head{align-items:flex-start;flex-direction:column}.probe-grid{grid-template-columns:1fr}.axis-grid{grid-template-columns:1fr}}
   </style>
@@ -72,7 +73,7 @@
         </div>
         <div class="sim-wrap">
           <canvas id="volumeCanvas" aria-label="Üç boyutlu dalga girişimi simülasyonu"></canvas>
-          <div class="hint">Sürükle: döndür · Beyaz işaret: ölçüm noktası · Nokta parlaklığı: seçilen büyüklük</div>
+          <div class="hint">Sürükle: döndür · Beyaz işaret: ölçüm noktası · Nokta parlaklığı: seçilen büyüklük · Küp kenarı 7.6 birim</div>
         </div>
       </section>
 
@@ -83,6 +84,7 @@
         <div class="control"><label>Kaynak 1 genliği A₁ <output id="a1Out">1.00</output></label><input id="a1" type="range" min="10" max="200" value="100"></div>
         <div class="control"><label>Kaynak 2 genliği A₂ <output id="a2Out">1.00</output></label><input id="a2" type="range" min="10" max="200" value="100"></div>
         <div class="control"><label>Başlangıç faz farkı φ <output id="phaseOut">0°</output></label><input id="phase" type="range" min="0" max="360" value="0"></div>
+        <label class="switchline"><input id="falloff" type="checkbox"> Geometrik azalma (küresel dalga, A ∝ 1/r)</label>
         <div class="control"><label>Görünürlük eşiği <output id="thresholdOut">0.20</output></label><input id="threshold" type="range" min="0" max="85" value="20"></div>
         <div class="control"><label>Yatay dönüş <output id="yawOut">28°</output></label><input id="yaw" type="range" min="-180" max="180" value="28"></div>
         <div class="control"><label>Dikey dönüş <output id="pitchOut">−18°</output></label><input id="pitch" type="range" min="-75" max="75" value="-18"></div>
@@ -101,10 +103,13 @@
             <div class="metric"><strong id="probeEnergy">4.00</strong><span>göreli şiddet ∝ R²</span></div>
             <div class="metric"><strong id="probePhase">0°</strong><span>yerel faz farkı Δφ</span></div>
             <div class="metric"><strong id="probePos">0.0, 1.5, 1.0</strong><span>x, y, z</span></div>
+            <div class="metric"><strong id="probeDr">0.00 λ</strong><span>yol farkı Δr = r₂ − r₁</span></div>
+            <div class="metric"><strong id="probeTheta">0°</strong><span>θ (dik ortay düzleminden)</span></div>
           </div>
           <div class="status" id="probeStatus">Yapıcı girişim bölgesi.</div>
-          <div class="formula">R² = A₁² + A₂² + 2A₁A₂ cos(Δφ)<br>Δφ = k(r₂ − r₁) + φ</div>
-          <p class="tiny">Nokta bulutu, 3B hacmin örneklenmiş temsilidir. Girişim desenini izole etmek için kaynakların geometrik 1/r genlik azalması normalize edilmiştir. Enerji görünümünde parlak bölgeler yapıcı girişimi; boşluklar ve sönük bölgeler yıkıcı girişimi gösterir. Yerel artış/azalış toplam enerjinin uzayda yeniden dağılımıdır.</p>
+          <div class="formula">R² = A₁² + A₂² + 2A₁A₂ cos(Δφ)<br>Δφ = k(r₂ − r₁) + φ,  k = 2π/λ<br>maks.: Δr = (m − φ/2π)λ · düğüm: Δr = (m + ½ − φ/2π)λ<span id="formulaGeo"></span></div>
+          <p class="tiny" id="farField"></p>
+          <p class="tiny">Uzunluklar keyfi birimdedir; kaynaklar x ekseninde ±d/2'de. 3B'de maksimum ve düğüm yüzeyleri, kaynak ekseni (x) etrafında dönel hiperboloitlerdir. Nokta bulutu, 3B hacmin örneklenmiş temsilidir. Varsayılan görünümde girişim desenini izole etmek için kaynakların geometrik 1/r genlik azalması normalize edilmiştir; “Geometrik azalma” açıkken genlik r₀/r ile düşer (r₀ = 2, r < 0.3'te tekillik sınırlanır). Enerji görünümünde parlak bölgeler yapıcı girişimi; boşluklar ve sönük bölgeler yıkıcı girişimi gösterir. Yerel artış/azalış toplam enerjinin uzayda yeniden dağılımıdır.</p>
         </div>
       </aside>
     </div>
@@ -113,22 +118,32 @@
   <script>
     (function(){
       const root=document,canvas=root.getElementById('volumeCanvas'),ctx=canvas.getContext('2d');
-      const dpr=Math.min(window.devicePixelRatio||1,2),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const layer=document.createElement('canvas'),lctx=layer.getContext('2d');
+      let dpr=Math.min(window.devicePixelRatio||1,2);const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const controls={
         lambda:root.getElementById('lambda'),sep:root.getElementById('sep'),a1:root.getElementById('a1'),a2:root.getElementById('a2'),phase:root.getElementById('phase'),
         threshold:root.getElementById('threshold'),yaw:root.getElementById('yaw'),pitch:root.getElementById('pitch'),wavefronts:root.getElementById('wavefronts'),
+        falloff:root.getElementById('falloff'),
         px:root.getElementById('probeX'),py:root.getElementById('probeY'),pz:root.getElementById('probeZ')
       };
-      let mode='amplitude',running=!reduce,time=0,last=0,points=[];
-      let drag=null;
-      const extent=3.8,N=13;
+      let mode='amplitude',running=!reduce,time=0,last=0,points=[],dirty=true,onScreen=true;
+      let drag=null,projCache=null,layerKey='';
+      let cw=1,ch=1;
+      // N=21 → nokta aralığı 0.38 birim; en dar saçak periyodu λ/2 olduğundan λ ≳ 1.52'de örtüşmesiz örnekleme.
+      const extent=3.8,N=21,SPACING=2*extent/(N-1),OMEGA=2.2,R_REF=2,R_MIN=0.3;
 
       function values(){
         return {lambda:+controls.lambda.value/100,sep:+controls.sep.value/100,a1:+controls.a1.value/100,a2:+controls.a2.value/100,phase:+controls.phase.value*Math.PI/180,
-          threshold:+controls.threshold.value/100,yaw:+controls.yaw.value*Math.PI/180,pitch:+controls.pitch.value*Math.PI/180};
+          threshold:+controls.threshold.value/100,yaw:+controls.yaw.value*Math.PI/180,pitch:+controls.pitch.value*Math.PI/180,falloff:!!controls.falloff.checked};
       }
+      // Küresel nokta kaynak e^{ikr}/r (yakın alanda da kesin skaler çözüm); r < R_MIN'de tekillik sınırlanır.
+      function geom(r,s){return s.falloff?R_REF/Math.max(r,R_MIN):1;}
       function resize(){
-        const r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
+        dpr=Math.min(window.devicePixelRatio||1,2);
+        const r=canvas.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);
+        canvas.width=Math.max(1,Math.floor(cw*dpr));canvas.height=Math.max(1,Math.floor(ch*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
+        layer.width=canvas.width;layer.height=canvas.height;lctx.setTransform(dpr,0,0,dpr,0,0);
+        projCache=null;layerKey='';dirty=true;
       }
       function rebuildPoints(){
         points=[];
@@ -139,17 +154,21 @@
           if(r1<.18||r2<.18)continue;
           points.push({x:x,y:y,z:z,r1:r1,r2:r2});
         }
+        projCache=null;layerKey='';dirty=true;
       }
-      function samplePoint(p,t){
-        const s=values(),k=2*Math.PI/s.lambda,delta=k*(p.r2-p.r1)+s.phase;
-        const I=Math.max(0,s.a1*s.a1+s.a2*s.a2+2*s.a1*s.a2*Math.cos(delta));
+      function samplePoint(p,t,s){
+        s=s||values();
+        const k=2*Math.PI/s.lambda,delta=k*(p.r2-p.r1)+s.phase,b1=s.a1*geom(p.r1,s),b2=s.a2*geom(p.r2,s);
+        const I=Math.max(0,b1*b1+b2*b2+2*b1*b2*Math.cos(delta));
         const R=Math.sqrt(I);
-        const instant=s.a1*Math.cos(k*p.r1-t*2.2)+s.a2*Math.cos(k*p.r2-t*2.2+s.phase);
-        return {delta:delta,R:R,I:I,instant:instant};
+        const instant=b1*Math.cos(k*p.r1-t*OMEGA)+b2*Math.cos(k*p.r2-t*OMEGA+s.phase);
+        return {delta:delta,R:R,I:I,instant:instant,b1:b1,b2:b2};
       }
       function rotate(p,s){
+        // Sağ el sistemi: yaw=pitch=0'da +x sağa, +y yukarı, +z izleyiciye doğru (dünya z'si aynalanır).
+        const z=-p.z;
         const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pitch),sp=Math.sin(s.pitch);
-        const x1=p.x*cy+p.z*sy,z1=-p.x*sy+p.z*cy;
+        const x1=p.x*cy+z*sy,z1=-p.x*sy+z*cy;
         const y2=p.y*cp-z1*sp,z2=p.y*sp+z1*cp;
         return {x:x1,y:y2,z:z2};
       }
@@ -178,6 +197,10 @@
         drawLine3({x:-e,y:0,z:0},{x:e,y:0,z:0},s,w,h,'rgba(240,120,120,.38)',1.2);
         drawLine3({x:0,y:-e,z:0},{x:0,y:e,z:0},s,w,h,'rgba(120,220,160,.34)',1.2);
         drawLine3({x:0,y:0,z:-e},{x:0,y:0,z:e},s,w,h,'rgba(120,160,240,.38)',1.2);
+        ctx.font='700 12px system-ui';
+        [[{x:e+.25,y:0,z:0},'x','rgba(240,140,140,.9)'],[{x:0,y:e+.25,z:0},'y','rgba(140,225,170,.9)'],[{x:0,y:0,z:e+.25},'z','rgba(150,180,245,.9)']].forEach(function(a){
+          const p=project(a[0],w,h,s);ctx.fillStyle=a[2];ctx.fillText(a[1],p.x-3,p.y+4);
+        });
       }
       function drawSphereCircle(center,r,plane,s,w,h,color){
         ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();
@@ -189,32 +212,50 @@
           const q=project(p,w,h,s);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
         }ctx.stroke();
       }
+      // Dalga tepeleri: k·r − ωt + φᵢ = 2πm → r = λ(m + (ωt − φᵢ)/2π); aralık λ, hız ω/k (anlık alanla aynı fazda).
+      function crestRadii(s,phi,t,rMax){
+        const out=[],sh=(OMEGA*t-phi)/(2*Math.PI);
+        for(let m=Math.ceil(.12/s.lambda-sh);(m+sh)*s.lambda<rMax;m++)out.push((m+sh)*s.lambda);
+        return out;
+      }
       function drawWavefronts(s,w,h){
         if(!controls.wavefronts.checked)return;
-        const centers=[{x:-s.sep/2,y:0,z:0,c:'rgba(88,214,196,.19)'},{x:s.sep/2,y:0,z:0,c:'rgba(202,151,255,.19)'}];
+        const centers=[{x:-s.sep/2,y:0,z:0,c:'rgba(88,214,196,.19)',phi:0},{x:s.sep/2,y:0,z:0,c:'rgba(202,151,255,.19)',phi:s.phase}];
         centers.forEach(function(src){
-          for(let j=0;j<3;j++){
-            const r=((time*1.35+j*s.lambda*1.25)%(extent*1.9));
-            if(r<.12)continue;
+          crestRadii(s,src.phi,time,extent*1.5).forEach(function(r){
             drawSphereCircle(src,r,0,s,w,h,src.c);drawSphereCircle(src,r,1,s,w,h,src.c);drawSphereCircle(src,r,2,s,w,h,src.c);
-          }
+          });
         });
       }
+      function projected(s,w,h){
+        const key=w+'|'+h+'|'+s.yaw+'|'+s.pitch;
+        if(projCache&&projCache.key===key)return projCache;
+        const pr=points.map(function(p){return project(p,w,h,s);});
+        const order=pr.map(function(_,i){return i;}).sort(function(a,b){return pr[b].z-pr[a].z;});
+        projCache={key:key,pr:pr,order:order};
+        return projCache;
+      }
+      function drawDots(s,w,h){
+        const key=[mode,w,h,s.lambda,s.sep,s.a1,s.a2,s.phase,s.threshold,s.yaw,s.pitch,s.falloff,mode==='instant'?time:0].join('|');
+        if(key===layerKey)return;
+        layerKey=key;
+        const P=projected(s,w,h),maxR=Math.max(.001,s.a1+s.a2),maxI=maxR*maxR,rs=Math.sqrt(13/N);
+        lctx.clearRect(0,0,w,h);
+        for(let n=0;n<P.order.length;n++){
+          const i=P.order[n],q=samplePoint(points[i],time,s);
+          let val,color;
+          if(mode==='instant'){val=Math.abs(q.instant/maxR);if(val<s.threshold)continue;color=signedColor(q.instant/maxR,.14+.76*Math.min(1,val));}
+          else if(mode==='energy'){val=q.I/maxI;if(val<s.threshold)continue;color=positiveColor(val,true,.10+.78*Math.min(1,val));}
+          else{val=q.R/maxR;if(val<s.threshold)continue;color=positiveColor(val,false,.10+.78*Math.min(1,val));}
+          const pp=P.pr[i];lctx.fillStyle=color;lctx.beginPath();lctx.arc(pp.x,pp.y,(1.1+2.7*Math.min(1,val))*rs+.3,0,Math.PI*2);lctx.fill();
+        }
+      }
       function draw(){
-        const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,s=values(),maxR=Math.max(.001,s.a1+s.a2),maxI=maxR*maxR;
+        const w=cw,h=ch,s=values();
         ctx.clearRect(0,0,w,h);ctx.fillStyle='#06111f';ctx.fillRect(0,0,w,h);
         drawCube(s,w,h);
-        const list=[];
-        for(let i=0;i<points.length;i++){
-          const p=points[i],q=samplePoint(p,time);
-          let val,color;
-          if(mode==='instant'){val=Math.abs(q.instant/maxR);if(val<s.threshold)continue;color=signedColor(q.instant/maxR,.14+.76*val);}
-          else if(mode==='energy'){val=q.I/maxI;if(val<s.threshold)continue;color=positiveColor(val,true,.10+.78*val);}
-          else{val=q.R/maxR;if(val<s.threshold)continue;color=positiveColor(val,false,.10+.78*val);}
-          const pp=project(p,w,h,s);list.push({p:pp,val:val,color:color});
-        }
-        list.sort(function(a,b){return b.p.z-a.p.z;});
-        list.forEach(function(o){ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(o.p.x,o.p.y,1.1+2.7*o.val,0,Math.PI*2);ctx.fill();});
+        drawDots(s,w,h);
+        ctx.drawImage(layer,0,0,w,h);
         drawWavefronts(s,w,h);
 
         [{x:-s.sep/2,y:0,z:0,c:'#65d6c5',label:'S₁'},{x:s.sep/2,y:0,z:0,c:'#d29cff',label:'S₂'}].forEach(function(src){
@@ -227,12 +268,23 @@
       function probeSample(){
         const s=values(),p={x:+controls.px.value/10,y:+controls.py.value/10,z:+controls.pz.value/10};
         p.r1=Math.hypot(p.x+s.sep/2,p.y,p.z);p.r2=Math.hypot(p.x-s.sep/2,p.y,p.z);
-        return {p:p,q:samplePoint(p,time),s:s};
+        return {p:p,q:samplePoint(p,time,s),s:s};
       }
+      function pathDiffs(s){
+        const out=[],sh=-s.phase/(2*Math.PI);
+        for(let m=Math.ceil(-s.sep/s.lambda-sh);m<=Math.floor(s.sep/s.lambda-sh);m++){const c=(m+sh)*s.lambda;if(Math.abs(c)<s.sep-1e-9)out.push(c);}
+        return out;
+      }
+      // |Δr| = d tam katsa: o maksimum, kaynak ekseninde kaynakların dışındaki yarı doğruya dejenere olur (θ = ±90°).
+      function axisNote(s){
+        const u=s.sep/s.lambda,sh=s.phase/(2*Math.PI),n=[u-sh,u+sh].filter(function(v){return Math.abs(v-Math.round(v))<1e-6;}).length;
+        return n?'; ayrıca '+n+' maksimum, kaynak ekseninde kaynakların dışında kalan yarı doğruya dejenere (θ = ±90°)':'';
+      }
+      function fmtDeg(v){const r=Math.round(v*10)/10;return (r<0?'−':r>0?'+':'')+Math.abs(r).toFixed(1)+'°';}
       function updateOutputs(){
         const s=values(),x=probeSample(),deg=((x.q.delta*180/Math.PI)%360+360)%360,co=Math.cos(x.q.delta);
         root.getElementById('lambdaOut').value=s.lambda.toFixed(2);
-        root.getElementById('sepOut').value=s.sep.toFixed(1);
+        root.getElementById('sepOut').value=s.sep.toFixed(1)+' = '+(s.sep/s.lambda).toFixed(2)+'λ';
         root.getElementById('a1Out').value=s.a1.toFixed(2);
         root.getElementById('a2Out').value=s.a2.toFixed(2);
         root.getElementById('phaseOut').value=Math.round(+controls.phase.value)+'°';
@@ -243,29 +295,44 @@
         root.getElementById('probeEnergy').textContent=x.q.I.toFixed(2);
         root.getElementById('probePhase').textContent=deg.toFixed(0)+'°';
         root.getElementById('probePos').textContent=x.p.x.toFixed(1)+', '+x.p.y.toFixed(1)+', '+x.p.z.toFixed(1);
+        const dr=(x.p.r2-x.p.r1)/s.lambda;
+        root.getElementById('probeDr').textContent=(dr<0?'−':'+')+Math.abs(dr).toFixed(2)+' λ';
+        root.getElementById('probeTheta').textContent=fmtDeg(Math.atan2(x.p.x,Math.hypot(x.p.y,x.p.z))*180/Math.PI);
         const status=root.getElementById('probeStatus');
-        if(co>.55)status.textContent='Yapıcı girişim bölgesi: bileşke genlik ve yerel enerji/şiddet yükseliyor.';
-        else if(co<-.55)status.textContent='Yıkıcı girişim bölgesi: bileşke genlik ve yerel enerji/şiddet azalıyor.';
-        else status.textContent='Ara faz bölgesi: dalgalar kısmen yapıcı, kısmen yıkıcı biçimde birleşiyor.';
+        let msg;
+        if(co>.55)msg='Yapıcı girişim bölgesi: bileşke genlik ve yerel enerji/şiddet yükseliyor.';
+        else if(co<-.55)msg='Yıkıcı girişim bölgesi: bileşke genlik ve yerel enerji/şiddet azalıyor.';
+        else msg='Ara faz bölgesi: dalgalar kısmen yapıcı, kısmen yıkıcı biçimde birleşiyor.';
+        if(SPACING>s.lambda/4)msg+=' Not: nokta aralığı ('+SPACING.toFixed(2)+') λ/4’ten büyük; en dar saçaklar (λ/2) örneklenemiyor, nokta bulutundaki desen örtüşme (aliasing) içerebilir. Ölçüm noktası değerleri kesindir.';
+        status.textContent=msg;
+        const ang=pathDiffs(s).map(function(c){return -Math.asin(c/s.sep)*180/Math.PI;}).sort(function(a,b){return a-b;});
+        root.getElementById('farField').textContent='Maksimum yüzeyi (hiperboloit) sayısı: '+ang.length+' (≈ 2d/λ = '+(2*s.sep/s.lambda).toFixed(1)+')'+axisNote(s)+'. Uzak alanda (r ≫ d) maksimumlar x ekseni etrafında koniler: d·sinθ = (m + φ/2π)λ, θ dik ortay düzleminden S₂ yönüne: '+ang.map(fmtDeg).join(', ')+'.';
+        root.getElementById('formulaGeo').textContent=s.falloff?' · Aᵢ → Aᵢ·r₀/rᵢ, r₀ = '+R_REF:'';
+        dirty=true;
       }
       function frame(ts){
-        if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(running)time+=dt;
-        draw();updateOutputs();requestAnimationFrame(frame);
+        if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+        if(running){time+=dt;if(mode==='instant'||controls.wavefronts.checked)dirty=true;}
+        if(dirty&&onScreen){draw();dirty=false;}
+        requestAnimationFrame(frame);
       }
 
       ['lambda','a1','a2','phase','threshold','yaw','pitch'].forEach(function(k){controls[k].addEventListener('input',updateOutputs);});
+      controls.falloff.addEventListener('change',updateOutputs);
+      controls.wavefronts.addEventListener('change',function(){dirty=true;});
       controls.sep.addEventListener('input',function(){rebuildPoints();updateOutputs();});
       [controls.px,controls.py,controls.pz].forEach(function(el){el.addEventListener('input',updateOutputs);});
-      root.querySelectorAll('[data-mode]').forEach(function(btn){btn.addEventListener('click',function(){mode=btn.dataset.mode;root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b===btn);});});});
+      root.querySelectorAll('[data-mode]').forEach(function(btn){btn.addEventListener('click',function(){mode=btn.dataset.mode;root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b===btn);});dirty=true;});});
       root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;this.textContent=running?'Duraklat':'Devam et';});
       root.getElementById('resetBtn').addEventListener('click',function(){
-        controls.lambda.value=160;controls.sep.value=320;controls.a1.value=100;controls.a2.value=100;controls.phase.value=0;controls.threshold.value=20;controls.yaw.value=28;controls.pitch.value=-18;controls.px.value=0;controls.py.value=15;controls.pz.value=10;time=0;rebuildPoints();updateOutputs();
+        controls.lambda.value=160;controls.sep.value=320;controls.a1.value=100;controls.a2.value=100;controls.phase.value=0;controls.threshold.value=20;controls.yaw.value=28;controls.pitch.value=-18;controls.px.value=0;controls.py.value=15;controls.pz.value=10;controls.falloff.checked=false;time=0;rebuildPoints();updateOutputs();
       });
-      canvas.addEventListener('pointerdown',function(e){canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,yaw:+controls.yaw.value,pitch:+controls.pitch.value};});
+      canvas.addEventListener('pointerdown',function(e){try{canvas.setPointerCapture(e.pointerId);}catch(_){}drag={x:e.clientX,y:e.clientY,yaw:+controls.yaw.value,pitch:+controls.pitch.value};});
       canvas.addEventListener('pointermove',function(e){if(!drag)return;controls.yaw.value=Math.max(-180,Math.min(180,drag.yaw+(e.clientX-drag.x)*.5));controls.pitch.value=Math.max(-75,Math.min(75,drag.pitch-(e.clientY-drag.y)*.4));updateOutputs();});
       canvas.addEventListener('pointerup',function(e){drag=null;try{canvas.releasePointerCapture(e.pointerId);}catch(_){}});
       canvas.addEventListener('pointercancel',function(){drag=null;});
       window.addEventListener('resize',resize);
+      if(window.IntersectionObserver)new IntersectionObserver(function(en){onScreen=en[0].isIntersecting;if(onScreen)dirty=true;}).observe(canvas);
       resize();rebuildPoints();updateOutputs();requestAnimationFrame(frame);
     })();
   </script>

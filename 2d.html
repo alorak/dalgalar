@@ -35,6 +35,9 @@
     .status{margin-top:13px;padding:11px 12px;border-radius:12px;background:#eef5ff;border:1px solid #ccddf2;color:#254b73;font-size:.82rem}
     .formula{margin-top:16px;padding:13px;border-radius:12px;background:#0d1b30;color:#dce8f8;font:600 .77rem "SFMono-Regular",Consolas,monospace;line-height:1.7}
     .tiny{font-size:.76rem;color:var(--muted);margin:10px 0 0}
+    .switchline{display:flex;align-items:center;gap:9px;font-size:.82rem;font-weight:700;margin:4px 0 12px;min-height:32px}.switchline input{width:18px;height:18px;flex:none;accent-color:#315f95}
+    .sim-wrap canvas.grab{cursor:grab}.sim-wrap canvas.grabbing{cursor:grabbing}
+    @media(pointer:coarse){.mode-btn,.btn{min-height:44px}.control input[type=range]{height:32px}.switchline{min-height:44px}}
     @media(max-width:900px){.layout{grid-template-columns:1fr}.panel{order:-1}.sim-wrap canvas{height:520px}.intro{align-items:flex-start;flex-direction:column}}
     @media(max-width:600px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.sim-wrap canvas{height:420px}.canvas-head{align-items:flex-start;flex-direction:column}.probe-grid{grid-template-columns:1fr}.legend{font-size:.7rem}.gradient{width:80px}}
   </style>
@@ -85,6 +88,8 @@
         <div class="control"><label>Kaynak 1 genliği A₁ <output id="a1Out">1.00</output></label><input id="a1" type="range" min="10" max="200" value="100"></div>
         <div class="control"><label>Kaynak 2 genliği A₂ <output id="a2Out">1.00</output></label><input id="a2" type="range" min="10" max="200" value="100"></div>
         <div class="control"><label>Başlangıç faz farkı φ <output id="phaseOut">0°</output></label><input id="phase" type="range" min="0" max="360" value="0"></div>
+        <label class="switchline"><input id="falloff" type="checkbox"> Geometrik azalma (silindirik dalga, A ∝ 1/√r)</label>
+        <label class="switchline"><input id="nodal" type="checkbox"> Maksimum (—) ve düğüm (- -) çizgilerini göster</label>
         <div class="actions"><button class="btn" id="pauseBtn" type="button">Duraklat</button><button class="btn alt" id="resetBtn" type="button">Sıfırla</button></div>
 
         <div class="probe">
@@ -94,6 +99,8 @@
             <div class="metric"><strong id="probeEnergy">4.00</strong><span>göreli şiddet ∝ R²</span></div>
             <div class="metric"><strong id="probePhase">0°</strong><span>yerel faz farkı Δφ</span></div>
             <div class="metric"><strong id="probePos">0.0, 1.5</strong><span>x, y konumu</span></div>
+            <div class="metric"><strong id="probeDr">0.00 λ</strong><span>yol farkı Δr = r₂ − r₁</span></div>
+            <div class="metric"><strong id="probeTheta">0°</strong><span>açı θ (dik ortaydan, S₂ yönü +)</span></div>
           </div>
 
           <div class="term"><span>I₁ = A₁²</span><div class="track"><div class="fill" id="term1"></div></div><b id="term1Val">1.00</b></div>
@@ -102,8 +109,9 @@
           <div class="term"><span>Toplam</span><div class="track"><div class="fill" id="termTotal"></div></div><b id="termTotalVal">4.00</b></div>
 
           <div class="status" id="probeStatus">Yapıcı girişim: iki dalga bu noktada büyük ölçüde aynı fazda.</div>
-          <div class="formula">R² = A₁² + A₂² + 2A₁A₂ cos(Δφ)<br>Δφ = k(r₂ − r₁) + φ</div>
-          <p class="tiny">Bu simülasyon girişim desenini öne çıkarmak için geometrik genlik azalmasını normalize eder. Yerel şiddet artıp azalabilir; girişim toplam enerjiyi yoktan üretmez, uzayda yeniden dağıtır.</p>
+          <div class="formula">R² = A₁² + A₂² + 2A₁A₂ cos(Δφ)<br>Δφ = k(r₂ − r₁) + φ,  k = 2π/λ<br>maks.: Δr = (m − φ/2π)λ · düğüm: Δr = (m + ½ − φ/2π)λ<span id="formulaGeo"></span></div>
+          <p class="tiny" id="farField"></p>
+          <p class="tiny" id="geoNote">Uzunluklar keyfi birimdedir (ızgara aralığı = 1 birim; sol üstteki çubuk bir λ). Varsayılan görünüm girişim desenini öne çıkarmak için geometrik genlik azalmasını normalize eder. 2B'de noktasal kaynak, 3B'deki sonsuz çizgisel kaynağa karşılık gelir: “Geometrik azalma” açıkken genlik silindirik dalgadaki gibi √(r₀/r) ile düşer. Yerel şiddet artıp azalabilir; girişim toplam enerjiyi yoktan üretmez, uzayda yeniden dağıtır.</p>
         </div>
       </aside>
     </div>
@@ -116,26 +124,39 @@
       const ctx=canvas.getContext('2d');
       const off=document.createElement('canvas');
       const octx=off.getContext('2d');
-      const dpr=Math.min(window.devicePixelRatio||1,2);
+      let dpr=Math.min(window.devicePixelRatio||1,2);
       const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const controls={
-        lambda:root.getElementById('lambda'),sep:root.getElementById('sep'),a1:root.getElementById('a1'),a2:root.getElementById('a2'),phase:root.getElementById('phase')
+        lambda:root.getElementById('lambda'),sep:root.getElementById('sep'),a1:root.getElementById('a1'),a2:root.getElementById('a2'),phase:root.getElementById('phase'),
+        falloff:root.getElementById('falloff'),nodal:root.getElementById('nodal')
       };
-      let mode='amplitude',running=!reduce,time=0,last=0,dirty=true;
+      let mode='amplitude',running=!reduce,time=0,last=0,dirty=true,onScreen=true,drag=null;
       let probe={x:0,y:1.5};
-      const worldW=12,worldH=9;
+      // Görünür bölge en az 12×9 birim; ölçek her iki eksende aynı (izotrop), fazla alan kenarlara eklenir.
+      const MIN_W=12,MIN_H=9,OMEGA=2.4,R_REF=2,R_MIN=0.3;
+      const view={w:MIN_W,h:MIN_H,ppu:1,cw:1,ch:1};
+      let grid=null; // önbellek: her örnek pikseli için r1, r2
 
       function values(){
-        return {lambda:+controls.lambda.value/100,sep:+controls.sep.value/100,a1:+controls.a1.value/100,a2:+controls.a2.value/100,phase:+controls.phase.value*Math.PI/180};
+        return {lambda:+controls.lambda.value/100,sep:+controls.sep.value/100,a1:+controls.a1.value/100,a2:+controls.a2.value/100,phase:+controls.phase.value*Math.PI/180,
+          falloff:!!controls.falloff.checked};
       }
+      // 2B noktasal kaynak (3B çizgisel kaynak): uzak alanda H₀⁽¹⁾(kr) ~ √(2/πkr)·e^{i(kr−π/4)} → genlik ∝ 1/√r.
+      // Ortak −π/4 fazı iki kaynakta aynı olduğundan girişim fazını değiştirmez. r < R_MIN'de tekillik sınırlanır.
+      function geom(r,s){return s.falloff?Math.sqrt(R_REF/Math.max(r,R_MIN)):1;}
       function resize(){
+        dpr=Math.min(window.devicePixelRatio||1,2);
         const r=canvas.getBoundingClientRect();
         canvas.width=Math.max(1,Math.floor(r.width*dpr));
         canvas.height=Math.max(1,Math.floor(r.height*dpr));
         ctx.setTransform(dpr,0,0,dpr,0,0);
-        off.width=Math.max(120,Math.floor(r.width/4));
-        off.height=Math.max(90,Math.floor(r.height/4));
-        dirty=true;
+        view.cw=Math.max(1,r.width);view.ch=Math.max(1,r.height);
+        view.ppu=Math.min(view.cw/MIN_W,view.ch/MIN_H);
+        view.w=view.cw/view.ppu;view.h=view.ch/view.ppu;
+        const step=Math.max(2,Math.min(4,view.cw/300));
+        off.width=Math.max(60,Math.round(view.cw/step));
+        off.height=Math.max(45,Math.round(view.ch/step));
+        grid=null;dirty=true;
       }
       function colorSigned(v){
         v=Math.max(-1,Math.min(1,v));
@@ -147,66 +168,125 @@
         if(energy)return [Math.round(7+240*v),Math.round(17+170*v),Math.round(31+20*v)];
         return [Math.round(7+70*v),Math.round(17+190*v),Math.round(31+185*v)];
       }
-      function sample(x,y,t){
-        const s=values(),k=2*Math.PI/s.lambda;
+      function sample(x,y,t,s){
+        s=s||values();
+        const k=2*Math.PI/s.lambda;
         const x1=-s.sep/2,x2=s.sep/2;
         const r1=Math.hypot(x-x1,y),r2=Math.hypot(x-x2,y);
+        const b1=s.a1*geom(r1,s),b2=s.a2*geom(r2,s);
         const delta=k*(r2-r1)+s.phase;
-        const r2amp=Math.max(0,s.a1*s.a1+s.a2*s.a2+2*s.a1*s.a2*Math.cos(delta));
+        const r2amp=Math.max(0,b1*b1+b2*b2+2*b1*b2*Math.cos(delta));
         const R=Math.sqrt(r2amp);
-        const instant=s.a1*Math.cos(k*r1-t*2.4)+s.a2*Math.cos(k*r2-t*2.4+s.phase);
-        return {delta:delta,R:R,I:r2amp,instant:instant,r1:r1,r2:r2,s:s};
+        const instant=b1*Math.cos(k*r1-t*OMEGA)+b2*Math.cos(k*r2-t*OMEGA+s.phase);
+        return {delta:delta,R:R,I:r2amp,instant:instant,r1:r1,r2:r2,b1:b1,b2:b2,s:s};
       }
-      function renderField(){
-        const s=values(),maxR=Math.max(.001,s.a1+s.a2),maxI=maxR*maxR;
-        const img=octx.createImageData(off.width,off.height),data=img.data;
+      function buildGrid(s){
+        const key=off.width+'x'+off.height+'|'+s.sep+'|'+view.w.toFixed(4)+'|'+view.h.toFixed(4);
+        if(grid&&grid.key===key)return grid;
+        const n=off.width*off.height,r1=new Float32Array(n),r2=new Float32Array(n);
         let p=0;
         for(let j=0;j<off.height;j++){
-          const y=(.5-j/(off.height-1))*worldH;
-          for(let i=0;i<off.width;i++){
-            const x=(i/(off.width-1)-.5)*worldW;
-            const q=sample(x,y,time);
-            let rgb;
-            if(mode==='instant')rgb=colorSigned(q.instant/maxR);
-            else if(mode==='energy')rgb=colorPositive(q.I/maxI,true);
-            else rgb=colorPositive(q.R/maxR,false);
-            data[p++]=rgb[0];data[p++]=rgb[1];data[p++]=rgb[2];data[p++]=255;
+          const y=(.5-(j+.5)/off.height)*view.h;
+          for(let i=0;i<off.width;i++,p++){
+            const x=((i+.5)/off.width-.5)*view.w;
+            r1[p]=Math.hypot(x+s.sep/2,y);r2[p]=Math.hypot(x-s.sep/2,y);
           }
+        }
+        grid={key:key,r1:r1,r2:r2};
+        return grid;
+      }
+      function renderField(s){
+        const g=buildGrid(s),k=2*Math.PI/s.lambda,maxR=Math.max(.001,s.a1+s.a2),maxI=maxR*maxR,wt=time*OMEGA;
+        const img=octx.createImageData(off.width,off.height),data=img.data,n=off.width*off.height;
+        for(let p=0,q=0;p<n;p++){
+          const r1=g.r1[p],r2=g.r2[p],b1=s.a1*geom(r1,s),b2=s.a2*geom(r2,s);
+          let rgb;
+          if(mode==='instant')rgb=colorSigned((b1*Math.cos(k*r1-wt)+b2*Math.cos(k*r2-wt+s.phase))/maxR);
+          else{
+            const I=Math.max(0,b1*b1+b2*b2+2*b1*b2*Math.cos(k*(r2-r1)+s.phase));
+            rgb=mode==='energy'?colorPositive(I/maxI,true):colorPositive(Math.sqrt(I)/maxR,false);
+          }
+          data[q++]=rgb[0];data[q++]=rgb[1];data[q++]=rgb[2];data[q++]=255;
         }
         octx.putImageData(img,0,0);
       }
-      function worldToScreen(x,y,w,h){return {x:(x/worldW+.5)*w,y:(.5-y/worldH)*h};}
-      function drawOverlay(){
-        const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,s=values();
+      function worldToScreen(x,y){return {x:view.cw/2+x*view.ppu,y:view.ch/2-y*view.ppu};}
+      function screenToWorld(px,py){return {x:(px-view.cw/2)/view.ppu,y:(view.ch/2-py)/view.ppu};}
+      // r₂ − r₁ = c eğrisi: odakları S₁, S₂ olan hiperbol kolu (c>0 → S₁ tarafı).
+      function hyperbolaPath(c,d){
+        const a=Math.abs(c)/2,b=Math.sqrt(Math.max(0,d*d/4-a*a)),pts=[];
+        if(b<1e-6)return pts;
+        const big=Math.max(view.w,view.h),T=Math.asinh(big/b),sg=c>0?-1:1;
+        for(let i=0;i<=80;i++){const t=-T+2*T*i/80;pts.push(worldToScreen(sg*a*Math.cosh(t),b*Math.sinh(t)));}
+        return pts;
+      }
+      function pathDiffs(s,half){
+        // Δr = (m [+½] − φ/2π)λ, |Δr| < d
+        const out=[],sh=(half?.5:0)-s.phase/(2*Math.PI);
+        const mMin=Math.ceil(-s.sep/s.lambda-sh),mMax=Math.floor(s.sep/s.lambda-sh);
+        for(let m=mMin;m<=mMax;m++){const c=(m+sh)*s.lambda;if(Math.abs(c)<s.sep-1e-9)out.push(c);}
+        return out;
+      }
+      function drawNodal(s){
+        ctx.lineWidth=1.3;
+        [[false,'rgba(255,255,255,.7)',[]],[true,'rgba(255,120,140,.75)',[5,5]]].forEach(function(cfg){
+          ctx.strokeStyle=cfg[1];ctx.setLineDash(cfg[2]);
+          pathDiffs(s,cfg[0]).forEach(function(c){
+            const pts=hyperbolaPath(c,s.sep);if(!pts.length)return;
+            ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+          });
+        });
+        ctx.setLineDash([]);
+      }
+      function drawOverlay(s){
+        const w=view.cw,h=view.ch;
         ctx.drawImage(off,0,0,w,h);
         ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;
-        for(let x=-5;x<=5;x++){const a=worldToScreen(x,-worldH/2,w,h),b=worldToScreen(x,worldH/2,w,h);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-        for(let y=-4;y<=4;y++){const a=worldToScreen(-worldW/2,y,w,h),b=worldToScreen(worldW/2,y,w,h);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+        for(let x=Math.ceil(-view.w/2);x<=Math.floor(view.w/2);x++){const a=worldToScreen(x,0);ctx.beginPath();ctx.moveTo(a.x,0);ctx.lineTo(a.x,h);ctx.stroke();}
+        for(let y=Math.ceil(-view.h/2);y<=Math.floor(view.h/2);y++){const a=worldToScreen(0,y);ctx.beginPath();ctx.moveTo(0,a.y);ctx.lineTo(w,a.y);ctx.stroke();}
+        if(controls.nodal.checked)drawNodal(s);
+        // ölçek çubuğu: bir dalga boyu
+        const L=s.lambda*view.ppu;
+        ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,18);ctx.lineTo(14+L,18);ctx.moveTo(14,13);ctx.lineTo(14,23);ctx.moveTo(14+L,13);ctx.lineTo(14+L,23);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='700 12px system-ui';ctx.fillText('λ = '+s.lambda.toFixed(2),14,38);
         [{x:-s.sep/2,label:'S₁',c:'#65d6c5'},{x:s.sep/2,label:'S₂',c:'#d29cff'}].forEach(function(src){
-          const p=worldToScreen(src.x,0,w,h);
+          const p=worldToScreen(src.x,0);
           ctx.fillStyle=src.c;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();
           ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.stroke();
           ctx.fillStyle='#fff';ctx.font='700 13px system-ui';ctx.fillText(src.label,p.x+11,p.y-10);
         });
-        const pp=worldToScreen(probe.x,probe.y,w,h);
+        const pp=worldToScreen(probe.x,probe.y);
         ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(pp.x,pp.y,8,0,Math.PI*2);ctx.moveTo(pp.x-13,pp.y);ctx.lineTo(pp.x+13,pp.y);ctx.moveTo(pp.x,pp.y-13);ctx.lineTo(pp.x,pp.y+13);ctx.stroke();
       }
+      function farFieldAngles(s){
+        // uzak alan (r ≫ d): d·sinθ = (m + φ/2π)λ, θ dik ortaydan S₂ yönüne pozitif
+        return pathDiffs(s,false).map(function(c){return -Math.asin(c/s.sep)*180/Math.PI;}).sort(function(a,b){return a-b;});
+      }
+      // |Δr| = d tam katsa: o maksimum, kaynak ekseninde kaynakların dışındaki yarı doğruya dejenere olur (θ = ±90°).
+      function axisNote(s){
+        const u=s.sep/s.lambda,sh=s.phase/(2*Math.PI),n=[u-sh,u+sh].filter(function(v){return Math.abs(v-Math.round(v))<1e-6;}).length;
+        return n?'; ayrıca '+n+' maksimum, kaynak ekseninde kaynakların dışında kalan yarı doğruya dejenere (θ = ±90°)':'';
+      }
+      function fmtDeg(v){const r=Math.round(v*10)/10;return (r<0?'−':r>0?'+':'')+Math.abs(r).toFixed(1)+'°';}
       function updateOutputs(){
         const s=values();
         root.getElementById('lambdaOut').value=s.lambda.toFixed(2);
-        root.getElementById('sepOut').value=s.sep.toFixed(1);
+        root.getElementById('sepOut').value=s.sep.toFixed(1)+' = '+(s.sep/s.lambda).toFixed(2)+'λ';
         root.getElementById('a1Out').value=s.a1.toFixed(2);
         root.getElementById('a2Out').value=s.a2.toFixed(2);
         root.getElementById('phaseOut').value=Math.round(+controls.phase.value)+'°';
 
-        const q=sample(probe.x,probe.y,time);
+        const q=sample(probe.x,probe.y,time,s);
         const deg=((q.delta*180/Math.PI)%360+360)%360;
-        const i1=s.a1*s.a1,i2=s.a2*s.a2,intTerm=2*s.a1*s.a2*Math.cos(q.delta),total=Math.max(0,i1+i2+intTerm);
+        const i1=q.b1*q.b1,i2=q.b2*q.b2,intTerm=2*q.b1*q.b2*Math.cos(q.delta),total=Math.max(0,i1+i2+intTerm);
         const max=(s.a1+s.a2)*(s.a1+s.a2);
         root.getElementById('probeAmp').textContent=q.R.toFixed(2);
         root.getElementById('probeEnergy').textContent=total.toFixed(2);
         root.getElementById('probePhase').textContent=deg.toFixed(0)+'°';
         root.getElementById('probePos').textContent=probe.x.toFixed(1)+', '+probe.y.toFixed(1);
+        const dr=(q.r2-q.r1)/s.lambda;
+        root.getElementById('probeDr').textContent=(dr<0?'−':'+')+Math.abs(dr).toFixed(2)+' λ';
+        root.getElementById('probeTheta').textContent=fmtDeg(Math.atan2(probe.x,probe.y)*180/Math.PI);
         root.getElementById('term1Val').textContent=i1.toFixed(2);
         root.getElementById('term2Val').textContent=i2.toFixed(2);
         root.getElementById('termIntVal').textContent=(intTerm>=0?'+':'')+intTerm.toFixed(2);
@@ -216,40 +296,70 @@
         const intEl=root.getElementById('termInt');intEl.classList.toggle('pos',intTerm>=0);intEl.classList.toggle('neg',intTerm<0);intEl.style.width=Math.min(100,Math.abs(intTerm)/max*100)+'%';
         root.getElementById('termTotal').style.width=Math.min(100,total/max*100)+'%';
         const cos=Math.cos(q.delta),status=root.getElementById('probeStatus');
-        if(cos>.55)status.textContent='Yapıcı girişim: iki dalga bu noktada büyük ölçüde aynı fazda; bileşke genlik ve yerel şiddet büyüyor.';
-        else if(cos<-.55)status.textContent='Yıkıcı girişim: dalgalar büyük ölçüde zıt fazda; bileşke genlik ve yerel şiddet azalıyor.';
-        else status.textContent='Ara faz: girişim ne tam yapıcı ne tam yıkıcı; enerji komşu bölgelere göre yeniden dağılıyor.';
+        let msg;
+        if(cos>.55)msg='Yapıcı girişim: iki dalga bu noktada büyük ölçüde aynı fazda; bileşke genlik ve yerel şiddet büyüyor.';
+        else if(cos<-.55)msg='Yıkıcı girişim: dalgalar büyük ölçüde zıt fazda; bileşke genlik ve yerel şiddet azalıyor.';
+        else msg='Ara faz: girişim ne tam yapıcı ne tam yıkıcı; enerji komşu bölgelere göre yeniden dağılıyor.';
+        if(cos<-.55&&Math.abs(q.b1-q.b2)>.05*(q.b1+q.b2))msg+=' Genlikler eşit olmadığından tam sönüm olmaz: R = |A₁ − A₂| = '+Math.abs(q.b1-q.b2).toFixed(2)+'.';
+        status.textContent=msg;
+        const angles=farFieldAngles(s);
+        root.getElementById('farField').textContent='Maksimum çizgisi (hiperbol) sayısı: '+angles.length+' (≈ 2d/λ = '+(2*s.sep/s.lambda).toFixed(1)+')'+axisNote(s)+'. Uzak alanda (r ≫ d) maksimum yönleri d·sinθ = (m + φ/2π)λ: θ = '+angles.map(fmtDeg).join(', ')+'.';
+        root.getElementById('formulaGeo').textContent=s.falloff?' · Aᵢ → Aᵢ√(r₀/rᵢ), r₀ = '+R_REF:'';
+        updateLegend();
       }
       function updateLegend(){
-        const g=root.getElementById('legendGradient');
+        const g=root.getElementById('legendGradient'),geo=controls.falloff.checked?' (r = '+R_REF+')':'';
         if(mode==='instant'){root.getElementById('legendLeft').textContent='−';root.getElementById('legendRight').textContent='+';g.style.background='linear-gradient(90deg,#2946a3,#07111f,#ef9743)';}
-        else if(mode==='energy'){root.getElementById('legendLeft').textContent='düşük';root.getElementById('legendRight').textContent='yüksek';g.style.background='linear-gradient(90deg,#07111f,#f7bb33)';}
-        else{root.getElementById('legendLeft').textContent='0';root.getElementById('legendRight').textContent='A₁+A₂';g.style.background='linear-gradient(90deg,#07111f,#4fd8ca)';}
+        else if(mode==='energy'){root.getElementById('legendLeft').textContent='0';root.getElementById('legendRight').textContent='(A₁+A₂)²'+geo;g.style.background='linear-gradient(90deg,#07111f,#f7bb33)';}
+        else{root.getElementById('legendLeft').textContent='0';root.getElementById('legendRight').textContent='A₁+A₂'+geo;g.style.background='linear-gradient(90deg,#07111f,#4fd8ca)';}
       }
       function frame(ts){
         if(!last)last=ts;
         const dt=Math.min(.05,(ts-last)/1000);last=ts;
-        if(running){time+=dt; if(mode==='instant')dirty=true;}
-        if(dirty){renderField();dirty=false;}
-        drawOverlay();updateOutputs();
+        if(running&&mode==='instant'){time+=dt;dirty=true;}
+        if(dirty&&onScreen){const s=values();renderField(s);drawOverlay(s);dirty=false;}
         requestAnimationFrame(frame);
       }
+      function changed(){dirty=true;updateOutputs();}
 
-      Object.values(controls).forEach(function(el){el.addEventListener('input',function(){dirty=true;updateOutputs();});});
+      Object.values(controls).forEach(function(el){el.addEventListener('input',changed);el.addEventListener('change',changed);});
       root.querySelectorAll('[data-mode]').forEach(function(btn){btn.addEventListener('click',function(){
         mode=btn.dataset.mode;root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b===btn)});updateLegend();dirty=true;
       });});
       root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;this.textContent=running?'Duraklat':'Devam et';});
       root.getElementById('resetBtn').addEventListener('click',function(){
-        controls.lambda.value=160;controls.sep.value=400;controls.a1.value=100;controls.a2.value=100;controls.phase.value=0;probe={x:0,y:1.5};time=0;dirty=true;updateOutputs();
+        controls.lambda.value=160;controls.sep.value=400;controls.a1.value=100;controls.a2.value=100;controls.phase.value=0;controls.falloff.checked=false;controls.nodal.checked=false;probe={x:0,y:1.5};time=0;changed();
       });
+      // Dokunmatik + fare: kaynağı sürükle (d simetrik değişir) ya da ölçüm noktasını taşı.
+      function localPoint(e){const r=canvas.getBoundingClientRect();return {px:e.clientX-r.left,py:e.clientY-r.top};}
+      function hitSource(px,py){
+        const s=values(),hit=e=>Math.hypot(px-e.x,py-e.y);
+        const a=worldToScreen(-s.sep/2,0),b=worldToScreen(s.sep/2,0),da=hit(a),db=hit(b),tol=22;
+        return Math.min(da,db)<=tol;
+      }
+      function setProbe(px,py){
+        const w=screenToWorld(px,py);
+        probe.x=Math.max(-view.w/2,Math.min(view.w/2,w.x));probe.y=Math.max(-view.h/2,Math.min(view.h/2,w.y));
+        changed();
+      }
       canvas.addEventListener('pointerdown',function(e){
-        const r=canvas.getBoundingClientRect();
-        probe.x=((e.clientX-r.left)/r.width-.5)*worldW;
-        probe.y=(.5-(e.clientY-r.top)/r.height)*worldH;
-        updateOutputs();
+        const p=localPoint(e);
+        try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+        if(hitSource(p.px,p.py)){drag='source';canvas.classList.add('grabbing');}
+        else{drag='probe';setProbe(p.px,p.py);}
       });
+      canvas.addEventListener('pointermove',function(e){
+        const p=localPoint(e);
+        if(drag==='source'){
+          const x=screenToWorld(p.px,p.py).x,d=Math.max(+controls.sep.min,Math.min(+controls.sep.max,Math.round(Math.abs(x)*200)));
+          if(+controls.sep.value!==d){controls.sep.value=d;changed();}
+        }else if(drag==='probe')setProbe(p.px,p.py);
+        else if(e.pointerType==='mouse')canvas.classList.toggle('grab',hitSource(p.px,p.py));
+      });
+      function endDrag(e){drag=null;canvas.classList.remove('grabbing');try{canvas.releasePointerCapture(e.pointerId);}catch(_){}}
+      canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
       window.addEventListener('resize',resize);
+      if(window.IntersectionObserver)new IntersectionObserver(function(en){onScreen=en[0].isIntersecting;if(onScreen)dirty=true;}).observe(canvas);
       resize();updateLegend();updateOutputs();requestAnimationFrame(frame);
     })();
   </script>
