@@ -301,13 +301,20 @@
       function drawWaveAttenuated(x0,y0,x1,y1,amp0,period,color,alpha,attenuation,phaseOffset){
         const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
         phaseOffset=phaseOffset||0;
-        ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=2.2;ctx.beginPath();
+        // Çizgi de alanla birlikte söner: parlaklık ∝ zarf e^(−z/δ) ve giren alanın büyüklüğü (amp0);
+        // alan ~%1'in altına düşünce iz kesilir (aksi halde opak metalde bile alan arka yüze ulaşıyormuş gibi görünür).
+        const vis=Math.min(1,.15+amp0/4);
+        ctx.strokeStyle=color;ctx.lineWidth=2.2;
+        let px=null,py=null;
         for(let s=0;s<=L;s+=3){
-          const f=s/L,env=Math.exp(-attenuation*f),off=Math.sin(s/period*Math.PI*2-time*3+phaseOffset)*amp0*env;
+          const f=s/L,env=Math.exp(-attenuation*f);
+          if(env<.01&&px!==null)break;
+          const off=Math.sin(s/period*Math.PI*2-time*3+phaseOffset)*amp0*env;
           const x=x0+ux*s+nx*off,y=y0+uy*s+ny*off;
-          if(s===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          if(px!==null){ctx.globalAlpha=alpha*vis*(.1+.9*env);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();}
+          px=x;py=y;
         }
-        ctx.stroke();ctx.globalAlpha=1;
+        ctx.globalAlpha=1;
       }
       function resizeOne(c,cc){
         const r=c.getBoundingClientRect(),W=Math.max(1,r.width),Hh=Math.max(1,r.height);
@@ -431,7 +438,7 @@
         }
         ctx.restore();ctx.globalAlpha=1;
       }
-      function drawPlaneFrontsForward(x0,y0,theta,length,halfSpan,period,color,alpha,clipX0,clipX1,h){
+      function drawPlaneFrontsForward(x0,y0,theta,length,halfSpan,period,color,alpha,clipX0,clipX1,h,att){
         if(sourceMode!=='beam'||!root.getElementById('showField').checked)return;
         const dx=Math.cos(theta),dy=-Math.sin(theta),tx=Math.sin(theta),ty=Math.cos(theta);
         const travel=((time*3)/(Math.PI*2)*period)%period;
@@ -439,8 +446,9 @@
         ctx.beginPath();ctx.rect(clipX0,0,Math.max(1,clipX1-clipX0),h);ctx.clip();
         ctx.strokeStyle=color;ctx.lineWidth=1;ctx.globalAlpha=alpha;
         for(let s=travel;s<length;s+=period){
-          const px=x0+dx*s,py=y0+dy*s;
-          ctx.beginPath();ctx.moveTo(px-tx*halfSpan,py-ty*halfSpan);ctx.lineTo(px+tx*halfSpan,py+ty*halfSpan);ctx.stroke();
+          const px=x0+dx*s,py=y0+dy*s,env=Math.exp(-(att||0)*s/length);
+          if(env<.01)break;
+          ctx.globalAlpha=alpha*env;ctx.beginPath();ctx.moveTo(px-tx*halfSpan,py-ty*halfSpan);ctx.lineTo(px+tx*halfSpan,py+ty*halfSpan);ctx.stroke();
         }
         ctx.restore();ctx.globalAlpha=1;
       }
@@ -465,7 +473,7 @@
         if(sourceMode==='beam'){
           drawPlaneFronts(front,hitY,theta,ray,half+16,incidentPeriod,'#8fd6ff',.20,0,front,h);
           const internalLength=materialW/Math.max(.08,Math.cos(theta2));
-          drawPlaneFrontsForward(front,hitY,theta2,internalLength,half+14,internalPeriod,'#9be7c0',.14,front,back,h);
+          drawPlaneFrontsForward(front,hitY,theta2,internalLength,half+14,internalPeriod,'#9be7c0',.14,front,back,h,r.depthMul);
           ctx.fillStyle='rgba(143,214,255,.78)';ctx.font='11px system-ui';ctx.fillText('uzak kaynak → yaklaşık düzlemsel dalga cepheleri',16,48);
         }
       }
