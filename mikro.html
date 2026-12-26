@@ -403,7 +403,7 @@
         if(sourceMode==='beam')sub+=' Uzak kaynak yaklaşık düzlemsel dalga demeti olarak gösteriliyor.';
         root.getElementById('sceneSubtitle').textContent=sub;
         const sourceText=sourceMode==='beam'?' Uzak kaynak: paralel izler ve ortak dalga cepheleri aynı düzlemsel dalgayı temsil eder.':' Tek iz modu: yalnız merkez ışın/dalga izi gösterilir.';
-        const transportText=sourceText+' İlk yüzeyden '+(100*r.transport.entry).toFixed(0)+'% güç numuneye giriyor; bu kalınlıkta yaklaşık '+(100*r.transport.T).toFixed(0)+'% arka taraftan çıkıyor.';
+        const transportText=sourceText+' İlk yüzeyden gücün '+pc(r.transport.entry)+' kadarı numuneye giriyor; bu kalınlıkta '+pc(r.transport.T)+' kadarı arka taraftan çıkıyor.';
         const secondaryText=root.getElementById('showSecondary').checked&&band!=='xray'
           ?' Mor geri ikincil katkılar hacim içinde fazca iptal olur; yeşil ileri katkılar birleşir. Sarı, sınırda iptal edilemeyen net geri alanı gösterir.'
           :'';
