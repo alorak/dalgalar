@@ -468,7 +468,7 @@
           drawWave(startX,startY,front,localHit,profile.incidentAmp,incidentPeriod,'#8fd6ff',alpha,phaseShift);
           drawWave(front,localHit,front-Math.cos(theta)*Math.min(profile.reflectLen,front-20),localHit-Math.sin(theta)*Math.min(profile.reflectLen,front-20),profile.reflectAmp,incidentPeriod,'#f5c16a',alpha*.92,Math.PI*.25+phaseShift);
           drawWaveAttenuated(front,localHit,back,exitY,profile.internalAmp,internalPeriod,'#9be7c0',alpha*.95,r.depthMul,phaseShift);
-          drawWave(back,exitY,outX,outY,profile.transmitAmp,incidentPeriod,'#75dca8',Math.max(.06,alpha*Math.sqrt(r.transport.T)),phaseShift);
+          if(r.transport.T>1e-6)drawWave(back,exitY,outX,outY,profile.transmitAmp,incidentPeriod,'#75dca8',Math.max(.06,alpha*Math.sqrt(r.transport.T)),phaseShift);
         }
         if(sourceMode==='beam'){
           drawPlaneFronts(front,hitY,theta,ray,half+16,incidentPeriod,'#8fd6ff',.20,0,front,h);
@@ -576,7 +576,7 @@
         ctx.fillStyle='rgba(143,214,255,.9)';ctx.fillText('gelen',Math.max(14,startX+18),Math.max(42,startY-16));
         ctx.fillStyle='rgba(245,193,106,.9)';ctx.fillText('yansıyan',Math.max(14,front-120),Math.max(42,hitY-78));
         ctx.fillStyle='rgba(155,231,192,.92)';ctx.fillText('malzeme içinde ilerleyen',front+18,Math.max(42,hitY-34));
-        ctx.fillStyle='rgba(117,220,168,.92)';ctx.fillText('çıkan',back+12,Math.max(42,exitY-18));
+        ctx.fillStyle='rgba(117,220,168,.92)';if(r.transport.T>1e-6)ctx.fillText('çıkan',back+12,Math.max(42,exitY-18));
         ctx.fillStyle='rgba(224,235,249,.58)';ctx.fillText('numune: '+fmtLen(r.thickness)+' · görsel genişlik log ölçekli',front+12,h-14);
       }
       function atomPositions(r,w,h){
@@ -670,7 +670,7 @@
         ctx.fillStyle='rgba(143,214,255,.9)';ctx.fillText('gelen',Math.max(14,startX+12),Math.max(42,startY-14));
         ctx.fillStyle='rgba(245,193,106,.9)';ctx.fillText('yansıyan',Math.max(14,front-112),Math.max(42,hitY-70));
         ctx.fillStyle='rgba(155,231,192,.92)';ctx.fillText('içeride ilerleyen alan',front+14,Math.max(42,hitY-30));
-        ctx.fillStyle='rgba(117,220,168,.92)';ctx.fillText('çıkan',back+10,Math.max(42,exitY-18));
+        ctx.fillStyle='rgba(117,220,168,.92)';if(r.transport.T>1e-6)ctx.fillText('çıkan',back+10,Math.max(42,exitY-18));
         ctx.fillStyle='rgba(224,235,249,.58)';ctx.fillText('numune: '+fmtLen(r.thickness)+' · log görsel ölçek',front+12,h-14);
       }
       function drawScene(r){
