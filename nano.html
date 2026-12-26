@@ -773,12 +773,12 @@
 
     $('reflectionLayersOut').value=layers;
     $('reflectionMotionOut').value=motion.toFixed(1)+'×';
-    TX.$1=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
-    TX.$1=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
-    TX.$1=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
-    TX.$1=fmtPct(O.R);
-    TX.$1=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
-    TX.$1=fmtPct(O.T);
+    TX.atomicNVal=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
+    TX.atomicChiVal=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
+    TX.atomicResponseVal=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
+    TX.atomicRVal=fmtPct(O.R);
+    TX.atomicRPhaseVal=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
+    TX.atomicTVal=fmtPct(O.T);
 
     let status='';
     if(band==='xray')status='X-ışınında bu elektron-salınım resmi yalnız koherent elastik saçılma / optik indis kısmını temsil eder. Fotoelektrik soğurma ayrı ve ayrık bir foton olayıdır; grazing yansıma yine çok sayıda elektronun koherent cevabıdır.';
@@ -786,8 +786,8 @@
     else if(m.type==='metal')status='Optik metalde serbest-elektron Drude cevabı ile bantlar-arası polarizasyon birlikte kompleks N’yi oluşturur. Yansıma tek bir elektrondan değil bu kolektif akım/polarizasyon cevabından gelir.';
     else if(m.type==='polar'&&lowFreq())status='Bu frekansta su gibi polar ortamda moleküler yönelim polarizasyonu da önemlidir; çizilen “elektron bulutu” toplam etkin χ cevabının şematik temsilidir.';
     else status='Bağlı elektron bulutu E alanıyla yer değiştirir; atomik/moleküler dipoller ikincil alan yayar. Yüzey boyunca çok sayıda katkının geri yöndeki koherent toplamı Fresnel Eᵣ alanını verir.';
-    TX.$1=status;
-    HX.$1='<strong>'+bnd().label+' · '+m.label+':</strong> P/E fazı argχ='+wrapPhaseDeg(resp.chiArg).toFixed(0)+'°. Basit elektronik dipolde negatif elektron bulutu bunun ters yönünde hareket eder (x/E≈'+wrapPhaseDeg(resp.electronPhase).toFixed(0)+'°). Yakınlaştırılmış malzeme penceresi ≈'+fmtLen(zMax)+'; katman fazı gerçek k_z ile, genlik e^(−z/2L⊥) ile hesaplanıyor. Geri alanın sonucu |r|='+Math.sqrt(Math.max(0,O.R)).toFixed(3)+', arg(r)='+wrapPhaseDeg(O.rArg).toFixed(1)+'°. <strong>R='+fmtPct(O.R)+'</strong>.';
+    TX.reflectionStatus=status;
+    HX.reflectionOverlay='<strong>'+bnd().label+' · '+m.label+':</strong> P/E fazı argχ='+wrapPhaseDeg(resp.chiArg).toFixed(0)+'°. Basit elektronik dipolde negatif elektron bulutu bunun ters yönünde hareket eder (x/E≈'+wrapPhaseDeg(resp.electronPhase).toFixed(0)+'°). Yakınlaştırılmış malzeme penceresi ≈'+fmtLen(zMax)+'; katman fazı gerçek k_z ile, genlik e^(−z/2L⊥) ile hesaplanıyor. Geri alanın sonucu |r|='+Math.sqrt(Math.max(0,O.R)).toFixed(3)+', arg(r)='+wrapPhaseDeg(O.rArg).toFixed(1)+'°. <strong>R='+fmtPct(O.R)+'</strong>.';
   }
 
 
@@ -812,7 +812,7 @@
     root.querySelectorAll('.reflection-huygens-only').forEach(el=>el.style.display=huygens?'block':'none');
     $('reflectionSteadyBtn').classList.toggle('active',!huygens);
     $('reflectionHuygensBtn').classList.toggle('active',huygens);
-    TX.$1=huygens
+    TX.reflectionModeNote=huygens
       ?'Dalga çeperi / Huygens: yüzey boyunca faz uyumlu eşdeğer kaynakların ikincil alanları ve bunların koherent zarfı gösterilir.'
       :'Sürekli alan: Eᵢ, Eᵣ, Eₜ, dipol/akım cevabı ve fazörler birlikte gösterilir.';
   }
@@ -906,18 +906,18 @@
 
     $('huygensSourcesOut').value=count;
     $('reflectionMotionOut').value=motion.toFixed(1)+'×';
-    TX.$1=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
-    TX.$1=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
-    TX.$1=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
-    TX.$1=fmtPct(O.R);
-    TX.$1=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
-    TX.$1=fmtPct(O.T);
+    TX.atomicNVal=fmtComplex(O.N,Math.abs(O.N.im)<.01?3:2);
+    TX.atomicChiVal=fmtComplex(resp.chi,Math.abs(resp.chi.im)<.01?3:2);
+    TX.atomicResponseVal=wrapPhaseDeg(resp.chiArg).toFixed(0)+'° · '+resp.mode;
+    TX.atomicRVal=fmtPct(O.R);
+    TX.atomicRPhaseVal=wrapPhaseDeg(O.rArg).toFixed(1)+'°';
+    TX.atomicTVal=fmtPct(O.T);
 
     const angleText=O.evanescent
       ?'X-ışını total external reflection bölgesi: içeride propagasyonlu bir geçen çeper yerine yüzeye bağlı evanescent alan oluşur.'
       :'Faz eşleşmesi yüzey boyunca korunur: θᵣ=θᵢ; iç ortam yönü mevcut kompleks Snell/Fresnel modelindeki θₜ ile gösterilir.';
-    TX.$1=angleText+' Noktalar gerçek tek-atom kaynakları değil, yüzeydeki kolektif polarizasyon/akımı temsil eden eşdeğer Huygens kaynaklarıdır.';
-    HX.$1='<strong>Huygens modu:</strong> mavi çeper yüzeyi geliş açısına göre tarar; '+active+'/'+count+' eşdeğer yüzey kaynağı aktive oldu. Küçük ikincil dalgacıkların geri yöndeki faz uyumlu toplamı sarı zarfı üretir. <strong>R='+fmtPct(O.R)+'</strong>; yansıyan zarfın açısı θᵣ=θᵢ='+incidenceDeg().toFixed(1)+'°. Animasyon zamanı fiziksel optik periyot değildir; faz/geometri ilişkisini yavaşlatılmış olarak gösterir.';
+    TX.reflectionStatus=angleText+' Noktalar gerçek tek-atom kaynakları değil, yüzeydeki kolektif polarizasyon/akımı temsil eden eşdeğer Huygens kaynaklarıdır.';
+    HX.reflectionOverlay='<strong>Huygens modu:</strong> mavi çeper yüzeyi geliş açısına göre tarar; '+active+'/'+count+' eşdeğer yüzey kaynağı aktive oldu. Küçük ikincil dalgacıkların geri yöndeki faz uyumlu toplamı sarı zarfı üretir. <strong>R='+fmtPct(O.R)+'</strong>; yansıyan zarfın açısı θᵣ=θᵢ='+incidenceDeg().toFixed(1)+'°. Animasyon zamanı fiziksel optik periyot değildir; faz/geometri ilişkisini yavaşlatılmış olarak gösterir.';
   }
   function drawReflectionMechanism(){
     updateReflectionModeUI();
@@ -929,13 +929,13 @@
     const m=mat(),o=O,p=photon(),gap=m.gap||0,ratio=gap?p/gap:Infinity,carr=carrierCounts(),Lp=attenuation(),D=viewDepth(),edge=powerEnvelope(1),semi=m.type==='semiconductor',lf=lowFreq();
     $('dopingWrap').style.display=semi?'block':'none';
     $('dopingLevelWrap').style.display=semi&&$('doping').value!=='intrinsic'?'block':'none';
-    if(semi){const s=siState();TX.$1='n≈'+sci(s.n,1)+' cm⁻³ · p≈'+sci(s.p,1)+' cm⁻³ (n·p=nᵢ²) · ρ≈'+fmtRho(s.rho)+(lf?' · σ/(ωε)≈'+sci(s.sigma/(omega()*eps0*SI.epsL),1):'')}
+    if(semi){const s=siState();TX.dopingHint='n≈'+sci(s.n,1)+' cm⁻³ · p≈'+sci(s.p,1)+' cm⁻³ (n·p=nᵢ²) · ρ≈'+fmtRho(s.rho)+(lf?' · σ/(ωε)≈'+sci(s.sigma/(omega()*eps0*SI.epsL),1):'')}
     $('fieldOut').value=ampScale().toFixed(2)+'×';
     $('densityOut').value=(+$('density').value/10).toFixed(1)+'×';
     $('depthFactorOut').value=depthFactor().toFixed(1)+' × L⊥';
     $('speedOut').value=(+$('speed').value/10).toFixed(1)+'×';
     $('angleOut').value=incidenceDeg().toFixed(2)+'°';
-    TX.$1=grazingDeg().toFixed(2)+'°';
+    TX.grazingOut=grazingDeg().toFixed(2)+'°';
     $('xrayFineWrap').style.display=band==='xray'?'block':'none';
     if(band==='xray'&&grazingDeg()>=.05&&grazingDeg()<=5){
       $('xrayFine').value=Math.round(grazingDeg()*100);
@@ -945,19 +945,19 @@
     $('polS').classList.toggle('active',polarization==='s');
     $('polP').classList.toggle('active',polarization==='p');
 
-    TX.$1=fmtE(p);
-    TX.$1=m.type==='metal'?'yok · d→sp ≈'+m.interband.toFixed(1)+' eV':gap.toFixed(2)+' eV';
-    TX.$1=isFinite(ratio)?(ratio<.001?sci(ratio,2):ratio.toFixed(2)):'—';
-    TX.$1=fmtLen(bnd().lambda);
-    TX.$1=fmtLen(Lp);
-    TX.$1=fmtLen(o.Lperp);
-    TX.$1=fmtLen(D);
-    TX.$1=fmtPct(edge);
-    TX.$1=fmtPct(o.R);
-    TX.$1=fmtPct(o.T);
-    TX.$1=band==='xray'?(o.critical.toFixed(3)+'° grazing'):'—';
-    TX.$1=o.tAbs<1e-3?sci(o.tAbs,2):o.tAbs.toFixed(3);
-    TX.$1=semi?(band==='visible'?'1':(band==='xray'?'≈'+Math.round(1e4/WehSi):'0')):'—';
+    TX.photonVal=fmtE(p);
+    TX.gapVal=m.type==='metal'?'yok · d→sp ≈'+m.interband.toFixed(1)+' eV':gap.toFixed(2)+' eV';
+    TX.ratioVal=isFinite(ratio)?(ratio<.001?sci(ratio,2):ratio.toFixed(2)):'—';
+    TX.wavelengthVal=fmtLen(bnd().lambda);
+    TX.attenuationVal=fmtLen(Lp);
+    TX.lperpVal=fmtLen(o.Lperp);
+    TX.viewDepthVal=fmtLen(D);
+    TX.edgePowerVal=fmtPct(edge);
+    TX.surfaceReflectVal=fmtPct(o.R);
+    TX.surfaceEnterVal=fmtPct(o.T);
+    TX.criticalVal=band==='xray'?(o.critical.toFixed(3)+'° grazing'):'—';
+    TX.tVal=o.tAbs<1e-3?sci(o.tAbs,2):o.tAbs.toFixed(3);
+    TX.ehVal=semi?(band==='visible'?'1':(band==='xray'?'≈'+Math.round(1e4/WehSi):'0')):'—';
 
     let pair='Hayır',carrier='polarizasyon',status='',flow='',mech='polarization',attModel=band==='xray'?'Beer–Lambert / foton akısı':'E∝e^(−z/2L⊥)';
     if(semi){
@@ -1008,18 +1008,18 @@
     status+=surfaceSummary;
     if(lf&&Lp>1e-3)status+=' Not: R yarı-sonsuz ortam içindir; numune Lₚ’den inceyse ('+(semi?'ör. 0.5 mm Si pul':'ör. ince bir levha')+'; içerideki dalga boyu ≈'+fmtLen(bnd().lambda/o.N.re)+') arka yüzey yansımalarıyla ince-levha (Fabry–Pérot) problemi oluşur.';
 
-    TX.$1=pair;
-    TX.$1=carrier;
-    TX.$1=status;
-    HX.$1=flow;
-    TX.$1=carr.e;
-    TX.$1=carr.h;
-    TX.$1=fmtTime(1/bnd().f);
-    TX.$1=mech;
-    TX.$1=attModel;
-    TX.$1=m.source[band];
-    TX.$1=bnd().label+' · '+m.label+' · nano elektronik görünüm';
-    TX.$1='Yüzey yansıması + malzeme içi elektronik cevap ve zayıflama.';
+    TX.pairVal=pair;
+    TX.carrierVal=carrier;
+    TX.statusText=status;
+    HX.flowText=flow;
+    TX.electronCount=carr.e;
+    TX.holeCount=carr.h;
+    TX.fieldPeriod=fmtTime(1/bnd().f);
+    TX.mechanism=mech;
+    TX.attenuationModel=attModel;
+    TX.sourceVal=m.source[band];
+    TX.sceneTitle=bnd().label+' · '+m.label+' · nano elektronik görünüm';
+    TX.sceneSubtitle='Yüzey yansıması + malzeme içi elektronik cevap ve zayıflama.';
     // Canvas altındaki kısa çizim notu; ayrıntılı fizik açıklaması sağ paneldedir.
     const notes=[];
     if(band!=='xray'){
@@ -1030,7 +1030,7 @@
     }else notes.push(o.evanescent?'evanescent alan L⊥≈'+fmtLen(o.Lperp)+' derinlikte söner':'foton yolları şematik, yatay eksen yüzey-normal derinlik');
     if(G.exaggerated)notes.push('geliş açısı görünür olsun diye abartıldı');
     if(G.tCompressed&&band!=='xray')notes.push('kırılma açısı çizimde '+(O.thetaT*180/Math.PI).toFixed(1)+'° yerine '+(G.tThetaT*180/Math.PI).toFixed(1)+'° çizildi');
-    HX.$1='<strong>Çizim:</strong> '+notes.join(' · ')+'. <strong>Sağ kenar ('+fmtLen(D)+'):</strong> gelen gücün '+fmtPct(o.T*edge)+' kadarı ulaşır.';
+    HX.overlayText='<strong>Çizim:</strong> '+notes.join(' · ')+'. <strong>Sağ kenar ('+fmtLen(D)+'):</strong> gelen gücün '+fmtPct(o.T*edge)+' kadarı ulaşır.';
   }
   function frame(ts){
     if(!last)last=ts;const sp=+$('speed').value/10;if(running)time+=Math.min(.05,(ts-last)/1000)*sp;last=ts;
