@@ -30,7 +30,7 @@
     .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eee9ff;color:#5f4998;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
     .intro-note{padding:17px 18px;border-radius:17px;background:#fff;border:1px solid var(--line);color:#4d5f76}
     .bands{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
-    .band{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;color:#40536d}
+    .band{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;color:#40536d;min-height:44px;touch-action:manipulation}
     .band strong{display:block;font-size:1rem}.band span{display:block;font-size:.76rem;color:var(--muted);margin-top:3px}
     .band.active{background:#142a4d;color:#fff;border-color:#142a4d}.band.active span{color:#d6e3f6}
     .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
@@ -40,6 +40,7 @@
     .visual-head p{margin:2px 0 0;color:var(--muted);font-size:.8rem}
     .canvas-wrap{position:relative;background:#071427}
     canvas{display:block;width:100%;height:490px}
+    .fresnel-wrap{padding:10px 16px 4px;border-top:1px solid var(--line);background:#fbfcfe}.fresnel-wrap canvas{height:170px}
     .legend{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;background:rgba(7,20,39,.8);color:#e8eff9;padding:8px 10px;border-radius:10px;font-size:.75rem}
     .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
     .dot.in{background:#8fd6ff}.dot.refl{background:#f6c26a}.dot.trans{background:#8ce0b4}.dot.abs{background:#d986a4}
@@ -48,9 +49,9 @@
     .barline{height:7px;background:#edf1f6;border-radius:999px;overflow:hidden;margin-top:8px}.barfill{height:100%;border-radius:999px;background:#496e9e}
     .panel{padding:18px;box-shadow:none}.panel h2{font-size:1rem;margin:0 0 14px}
     .control{margin-bottom:15px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:.83rem;font-weight:750;margin-bottom:7px}.control output{color:#526984}
-    .control input[type=range]{width:100%;accent-color:var(--accent)}
+    .control input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--accent);touch-action:pan-y}
     select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#263a55}
-    .seg{display:grid;grid-template-columns:1fr 1fr;gap:7px}.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:800;color:#4c6079}.seg button.active{background:#553b93;color:#fff;border-color:#553b93}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:7px}.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;min-height:44px;font-weight:800;color:#4c6079;touch-action:manipulation}.seg button.active{background:#553b93;color:#fff;border-color:#553b93}
     .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.metric{padding:11px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:1.04rem}.metric span{font-size:.72rem;color:var(--muted)}
     .atom-panel{margin-top:18px;padding:20px}.atom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.atom-box{padding:16px;border-radius:16px;background:#f8fafc;border:1px solid var(--line)}.atom-box h3{margin:0 0 8px;font-size:1rem}.atom-box p{margin:0;color:#566980;font-size:.88rem}
     .mechanism{margin-top:10px;padding:12px;border-radius:12px;background:#101f37;color:#e1ebf8;font-size:.83rem}.mechanism strong{color:#fff}
@@ -58,7 +59,7 @@
     .note{margin-top:15px;padding:13px 15px;border-left:4px solid #d18c31;background:#fff8e8;border-radius:0 12px 12px 0;color:#71490f;font-size:.84rem}
     .source{margin-top:18px;color:var(--muted);font-size:.75rem}
     @media(max-width:980px){.intro,.layout{grid-template-columns:1fr}.bands{grid-template-columns:1fr 1fr}.panel{order:-1}.atom-grid{grid-template-columns:1fr}}
-    @media(max-width:600px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.bands{grid-template-columns:1fr}.bars{grid-template-columns:1fr 1fr}canvas{height:390px}.visual-head{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:1fr}}
+    @media(max-width:600px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.bands{grid-template-columns:1fr 1fr}.band{padding:10px}.bars{grid-template-columns:1fr 1fr}canvas{height:340px}.fresnel-wrap canvas{height:160px}.legend{left:8px;bottom:8px;font-size:.68rem;padding:6px 8px}.visual-head{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -106,6 +107,7 @@
           <canvas id="surfaceCanvas" aria-label="Elektromanyetik dalganın katı yüzeyle etkileşim kesiti"></canvas>
           <div class="legend"><span><i class="dot in"></i>gelen</span><span><i class="dot refl"></i>yansıyan</span><span><i class="dot trans"></i>geçen</span><span><i class="dot abs"></i>malzeme içinde sönüm</span></div>
         </div>
+        <div class="fresnel-wrap"><canvas id="fresnelCanvas" aria-label="Tek yüzey Fresnel yansıması: s ve p polarizasyonu için |r|² — geliş açısına göre"></canvas></div>
         <div class="bars">
           <div class="barbox"><strong id="specVal">0%</strong><span>aynamsı yansıma</span><div class="barline"><div class="barfill" id="specBar"></div></div></div>
           <div class="barbox"><strong id="diffVal">0%</strong><span>pürüzlülük kaynaklı saçılma</span><div class="barline"><div class="barfill" id="diffBar"></div></div></div>
@@ -121,21 +123,25 @@
           <option value="aluminum">Alüminyum</option>
           <option value="glass">Cam</option>
           <option value="water">Su</option>
-          <option value="silicon">Silisyum</option>
+          <option value="silicon">Silisyum (yüksek dirençli)</option>
         </select></div>
-        <div class="control"><label>Geliş açısı — normale göre <output id="angleOut">45.00°</output></label><input id="angle" type="range" min="0" max="8995" value="4500"></div>
-        <div class="control"><label>Yüzeye göre grazing açı <output id="grazingOut">45.00°</output></label></div>
-        <div class="control"><label>Kalınlık <output id="thickOut">1.00 mm</output></label><input id="thickness" type="range" min="-9" max="0" step="0.05" value="-3"></div>
-        <div class="control"><label>RMS yüzey pürüzlülüğü <output id="roughOut">100 nm</output></label><input id="roughness" type="range" min="-10" max="-2" step="0.05" value="-7"></div>
+        <div class="control"><label for="angle">Geliş açısı — normale göre <output id="angleOut">45.00°</output></label><input id="angle" type="range" min="0" max="8995" value="4500"></div>
+        <div class="control"><label for="grazing">Yüzeye göre grazing açı <output id="grazingOut">45.00°</output></label><input id="grazing" type="range" min="1" max="1500" value="300" hidden aria-label="X-ışını için grazing açı ince ayarı (0.001° adım)"></div>
+        <div class="control"><label for="thickness">Kalınlık <output id="thickOut">1.00 mm</output></label><input id="thickness" type="range" min="-9" max="0" step="0.05" value="-3"></div>
+        <div class="control"><label for="roughness">RMS yüzey pürüzlülüğü <output id="roughOut">100 nm</output></label><input id="roughness" type="range" min="-10" max="-2" step="0.05" value="-7"></div>
         <div class="control"><label>Polarizasyon</label><div class="seg"><button id="teBtn" class="active" type="button">TE / s</button><button id="tmBtn" type="button">TM / p</button></div></div>
 
         <div class="metrics">
           <div class="metric"><strong id="lambdaMetric">3.00 m</strong><span>dalga boyu λ</span></div>
           <div class="metric"><strong id="nkMetric">—</strong><span>kompleks indis n + iκ</span></div>
-          <div class="metric"><strong id="depthMetric">—</strong><span>alan sönüm derinliği</span></div>
+          <div class="metric"><strong id="depthMetric">—</strong><span>alan sönüm derinliği ⟂ yüzey (1/e; güç için ÷2)</span></div>
           <div class="metric"><strong id="ratioMetric">—</strong><span>kalınlık / sönüm derinliği</span></div>
           <div class="metric"><strong id="roughRatioMetric">—</strong><span>pürüzlülük / λ</span></div>
-          <div class="metric"><strong id="criticalMetric">—</strong><span>X-ışını kritik grazing açı</span></div>
+          <div class="metric"><strong id="criticalMetric">—</strong><span>X-ışını kritik grazing açı θc ≈ √(2δ)</span></div>
+          <div class="metric"><strong id="rsrpMetric">—</strong><span>tek yüzey R<sub>s</sub> · R<sub>p</sub></span></div>
+          <div class="metric"><strong id="phaseMetric">—</strong><span>tek yüzey |r|, faz ∠r (seçili pol.)</span></div>
+          <div class="metric"><strong id="brewsterMetric">—</strong><span>Brewster açısı (R<sub>p</sub> minimumu)</span></div>
+          <div class="metric"><strong id="regimeMetric">—</strong><span>çoklu yansıma: koherent / ortalama</span></div>
         </div>
         <div class="note" id="dynamicNote">RF’de iyi iletken bir metalde serbest elektronlar yüzey akımı oluşturur. Alan çoğunlukla çok ince bir skin-depth bölgesinde kalır.</div>
       </aside>
@@ -163,49 +169,54 @@
           <tr><td><strong>RF</strong></td><td>İletim elektronları ve düşük frekanslı polarizasyon</td><td>Metallerde yüzey akımı → güçlü yansıma</td><td>Birkaç skin depth sonrası metal pratik olarak opak olabilir</td></tr>
           <tr><td><strong>Mikrodalga</strong></td><td>İletim + dipol/dielektrik relaksasyon</td><td>Metal yansıtır; su gibi polar maddeler güçlü soğurabilir</td><td>cm ölçeğinde soğurma önemli olabilir; kalınlık transmisyonu hızla düşürür</td></tr>
           <tr><td><strong>Görünür</strong></td><td>Bağlı elektron polarizasyonu, metallerde serbest elektron + interband süreçleri</td><td>Cam geçirgen; metal yansıtıcı; yüzey pürüzü difüz saçılma oluşturabilir</td><td>nm–µm katmanlarda ince-film girişimi; kalın metal optik olarak opak</td></tr>
-          <tr><td><strong>X-ışını</strong></td><td>Elektron bulutundan koherent saçılma + fotoelektrik/Compton etkileşimi</td><td>Normal gelişte çoğu yüzey zayıf yansıtır; çok küçük grazing açıda total external reflection olabilir</td><td>Beer–Lambert tipi zayıflama; malzeme, enerji ve atom numarasına çok güçlü bağlıdır</td></tr>
+          <tr><td><strong>X-ışını</strong></td><td>Elektron bulutundan koherent saçılma + fotoelektrik/Compton etkileşimi</td><td>Normal gelişte çoğu yüzey zayıf yansıtır; θc’nin altındaki grazing açıda toplam dış yansıma (total external reflection) olur</td><td>Beer–Lambert tipi zayıflama; malzeme, enerji ve atom numarasına çok güçlü bağlıdır</td></tr>
         </tbody>
       </table>
     </section>
 
-    <div class="note"><strong>Model sınırı:</strong> Sayfadaki sayılar eğitim amaçlı yaklaşık malzeme parametreleridir. RF/mikrodalgada kompleks permitivite, görünürde örnek kompleks kırılma indisi, X-ışınında ise 10 keV civarı n = 1 − δ + iβ yaklaşımı kullanılır. Gerçek mühendislik hesabında malzeme saflığı, sıcaklık, kristal yönü, yüzey kaplaması ve gerçek spektral optik sabitler gerekir.</div>
+    <div class="note"><strong>Model sınırı:</strong> Sayfadaki sayılar eğitim amaçlı yaklaşık malzeme parametreleridir. RF/mikrodalgada kompleks permitivite ε = ε′ + i(ε′·tanδ + σ/ωε₀) ve N = √ε (Im N ≥ 0 dalı, e<sup>−iωt</sup> kuralı), görünürde örnek kompleks kırılma indisi, X-ışınında ise 10 keV civarı n = 1 − δ + iβ yaklaşımı kullanılır. Levha iki yüzlü bir Fabry–Pérot olarak hesaplanır: RF/mikrodalgada tamamen koherent; görünürde ~10 µm, X-ışınında ~1 µm varsayılan koherens uzunluğundan büyük yol farklarında girişim terimi ortalanır (inkoherent çoklu yansıma). p polarizasyonunda işaret kuralı: normal gelişte r<sub>p</sub> = −r<sub>s</sub>. Pürüzlülük yalnız aynamsı bileşeni e<sup>−(4πσcosθ/λ)²</sup> çarpanıyla azaltır. Gerçek mühendislik hesabında malzeme saflığı, sıcaklık, kristal yönü, yüzey kaplaması ve gerçek spektral optik sabitler gerekir.</div>
     <p class="source">X-ışını fiziksel çerçevesi için NIST XCOM / FFAST yaklaşımıyla uyumlu olarak fotoelektrik soğurma ve koherent/incoherent saçılma kavramları kullanılmıştır.</p>
   </main>
 
   <script>
     (function(){
       const root=document, canvas=root.getElementById('surfaceCanvas'), ctx=canvas.getContext('2d');
-      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const fcanvas=root.getElementById('fresnelCanvas'), fctx=fcanvas.getContext('2d');
+      let dpr=Math.min(window.devicePixelRatio||1,2);
       const eps0=8.8541878128e-12, c0=299792458;
-      let band='rf', pol='te', phase=0, last=0;
+      let band='rf', pol='te', phase=0, last=0, incDeg=45, q=null, dirty=true, cw=1, ch=1, fw=1, fh=1, raf=0, onScreen=true;
+      const reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       const bands={
-        rf:{label:'RF',f:1e8,lambda:c0/1e8,subtitle:'100 MHz',note:'RF’de iyi iletken bir metalde serbest elektronlar yüzey akımı oluşturur. Alan çoğunlukla çok ince bir skin-depth bölgesinde kalır.'},
-        micro:{label:'Mikrodalga',f:2.45e9,lambda:c0/2.45e9,subtitle:'2.45 GHz',note:'Mikrodalgada metaller hâlâ güçlü yansıtıcıdır. Polar moleküller, özellikle su, alanla dönme/relaksasyon yoluyla etkileşip enerjiyi ısıya çevirebilir.'},
-        visible:{label:'Görünür',f:c0/550e-9,lambda:550e-9,subtitle:'550 nm',note:'Görünür ışıkta cam gibi dielektriklerde bağlı elektron polarizasyonu baskındır; metalde serbest-elektron ve interband yanıtı güçlü yansıma ve soğurma üretir.'},
-        xray:{label:'X-ışını',f:c0/0.12398e-9,lambda:0.12398e-9,subtitle:'10 keV',note:'X-ışınında kırılma indisi 1’e çok yakındır ve genellikle biraz küçüktür. Normal gelişte yansıma zayıftır; yüzeye çok küçük grazing açıda total external reflection görülebilir.'}
+        rf:{label:'RF',f:1e8,lambda:c0/1e8,subtitle:'100 MHz',Lc:Infinity,note:'RF’de iyi iletken bir metalde serbest elektronlar yüzey akımı oluşturur. Alan çoğunlukla çok ince bir skin-depth bölgesinde kalır.'},
+        micro:{label:'Mikrodalga',f:2.45e9,lambda:c0/2.45e9,subtitle:'2.45 GHz',Lc:Infinity,note:'Mikrodalgada metaller hâlâ güçlü yansıtıcıdır. Polar moleküller, özellikle su, alanla dönme/relaksasyon yoluyla etkileşip enerjiyi ısıya çevirebilir.'},
+        visible:{label:'Görünür',f:c0/550e-9,lambda:550e-9,subtitle:'550 nm',Lc:10e-6,note:'Görünür ışıkta cam gibi dielektriklerde bağlı elektron polarizasyonu baskındır; metalde serbest-elektron ve interband yanıtı güçlü yansıma ve soğurma üretir.'},
+        xray:{label:'X-ışını',f:c0/0.12398e-9,lambda:0.12398e-9,subtitle:'10 keV',Lc:1e-6,note:'X-ışınında kırılma indisi 1’e çok yakındır ve genellikle biraz küçüktür. Normal gelişte yansıma zayıftır; yüzeye çok küçük grazing açıda total external reflection görülebilir.'}
       };
 
+      // Malzeme parametreleri (oda sıcaklığı, yaklaşık):
+      //  RF/mikrodalga: ε = er + i(er·tanδ + σ/ωε₀).  Görünür (550 nm): N = n + iκ.  X-ışını (10 keV): N = 1 − δ + iβ,
+      //  δ = r_e λ² n_e / 2π, β = μλ/4π (μ: NIST XCOM toplam zayıflama).
       const mats={
         copper:{
           label:'Bakır',
-          rf:{er:1,sigma:5.8e7},micro:{er:1,sigma:5.8e7},visible:{n:.65,k:2.42},xray:{n:.999984,k:1.4e-6}
+          rf:{er:1,sigma:5.8e7},micro:{er:1,sigma:5.8e7},visible:{n:1.02,k:2.58},xray:{delta:1.63e-5,beta:1.9e-6}
         },
         aluminum:{
           label:'Alüminyum',
-          rf:{er:1,sigma:3.5e7},micro:{er:1,sigma:3.5e7},visible:{n:1.44,k:7.4},xray:{n:.9999955,k:2.0e-7}
+          rf:{er:1,sigma:3.5e7},micro:{er:1,sigma:3.5e7},visible:{n:.96,k:6.69},xray:{delta:5.4e-6,beta:7.0e-8}
         },
         glass:{
           label:'Cam',
-          rf:{er:4.5,tand:.005},micro:{er:4.2,tand:.012},visible:{n:1.52,k:1e-8},xray:{n:.9999965,k:3e-8}
+          rf:{er:4.5,tand:.005},micro:{er:4.2,tand:.012},visible:{n:1.52,k:1e-8},xray:{delta:5.2e-6,beta:5.0e-8}
         },
         water:{
           label:'Su',
-          rf:{er:80,tand:.012},micro:{er:73,tand:.16},visible:{n:1.333,k:1e-9},xray:{n:.9999977,k:1.5e-8}
+          rf:{er:78,tand:.012},micro:{er:77,tand:.12},visible:{n:1.333,k:2.5e-9},xray:{delta:2.3e-6,beta:5.3e-9}
         },
         silicon:{
           label:'Silisyum',
-          rf:{er:11.7,tand:.001},micro:{er:11.7,tand:.003},visible:{n:3.88,k:.018},xray:{n:.9999952,k:9e-8}
+          rf:{er:11.7,sigma:.01},micro:{er:11.7,sigma:.01},visible:{n:4.08,k:.028},xray:{delta:4.8e-6,beta:7.8e-8}
         }
       };
 
@@ -215,7 +226,8 @@
       function mul(a,b){return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
       function div(a,b){const d=b.re*b.re+b.im*b.im||1e-30;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)}
       function abs2(a){return a.re*a.re+a.im*a.im}
-      function csqrt(z){const r=Math.hypot(z.re,z.im);const re=Math.sqrt(Math.max(0,(r+z.re)/2));const im=(z.im<0?-1:1)*Math.sqrt(Math.max(0,(r-z.re)/2));return C(re,im)}
+      // Ana dal √z (Re ≥ 0); Im ≪ Re iken iptal hatası olmaması için kararlı biçim
+      function csqrt(z){const x=z.re,y=z.im,r=Math.hypot(x,y);if(r===0)return C(0,0);if(x>=0){const t=Math.sqrt((r+x)/2);return C(t,y/(2*t));}const t=Math.sqrt((r-x)/2);return C(Math.abs(y)/(2*t),y<0?-t:t);}
       function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
       function fmtLen(m){
         if(!isFinite(m))return '∞';
@@ -226,43 +238,64 @@
         if(m>=1e-9)return (m*1e9).toFixed(2)+' nm';
         return (m*1e12).toFixed(2)+' pm';
       }
-      function opticalN(){
-        const b=bands[band], key=root.getElementById('material').value, p=mats[key][band];
+      function cexpi(z){const m=Math.exp(-z.im);return C(m*Math.cos(z.re),m*Math.sin(z.re));} // e^{iz}
+      // N = √ε, Im N ≥ 0 dalı (e^{−iωt} kuralında pasif/kayıplı ortam)
+      function indexOf(p,f){
         if(p.n!==undefined)return C(p.n,p.k);
-        const loss=p.sigma!==undefined?p.sigma/(2*Math.PI*b.f*eps0):(p.er*(p.tand||0));
-        return csqrt(C(p.er,loss));
+        if(p.delta!==undefined)return C(1-p.delta,p.beta);
+        let N=csqrt(C(p.er,p.er*(p.tand||0)+(p.sigma?p.sigma/(2*Math.PI*f*eps0):0)));
+        if(N.im<0)N=C(-N.re,-N.im);
+        return N;
       }
+      function opticalN(){return indexOf(mats[root.getElementById('material').value][band],bands[band].f);}
+      // k0 ile normalize dik dalga sayısı: kz = √(N² − sin²θ), Im kz ≥ 0 (içeri doğru sönen/ilerleyen dal)
+      function kzOf(N,s){let kz=csqrt(sub(mul(N,N),C(s*s,0)));if(kz.im<0||(kz.im===0&&kz.re<0))kz=C(-kz.re,-kz.im);return kz;}
+      // Vakum → N tek arayüz. s: q=kz; p: q=kz/ε. r=(q0−q1)/(q0+q1)  (p için normal gelişte r_p = −r_s)
+      function iface(N,s,pl){
+        const kz=kzOf(N,s), q0=C(Math.sqrt(Math.max(0,1-s*s)),0), q1=pl==='te'?kz:div(kz,mul(N,N));
+        return {r:div(sub(q0,q1),add(q0,q1)),q0:q0,q1:q1,kz:kz};
+      }
+      // Vakum | N, kalınlık d | vakum levhası. Koherent Airy (Fabry–Pérot) + inkoherent (faz ortalamalı) karışımı.
+      function slabResponse(N,s,lambda,d,pl,Lc){
+        const I=iface(N,s,pl), r=I.r, kz=I.kz, k0=2*Math.PI/lambda;
+        const bre=k0*kz.re*d, bim=k0*kz.im*d;
+        const e1=cexpi(C(bre,bim)), e2=cexpi(C(2*bre,2*bim));
+        const den=sub(C(1,0),mul(mul(r,r),e2));                 // 1 − r01 r10 e^{2iβ}, r10 = −r01
+        const rc=div(mul(r,sub(C(1,0),e2)),den);                 // (r01 + r10 e^{2iβ}) / den
+        const sq=add(I.q0,I.q1), tc=div(mul(div(mul(C(4,0),mul(I.q0,I.q1)),mul(sq,sq)),e1),den);
+        const Rc=abs2(rc), Tc=abs2(tc);
+        const R1=abs2(r), a=Math.exp(-2*bim), di=Math.max(1e-300,1-R1*R1*a*a);
+        const Ri=R1+(1-R1)*(1-R1)*R1*a*a/di, Ti=(1-R1)*(1-R1)*a/di;
+        const opd=2*d*kz.re, w=isFinite(Lc)?Math.exp(-(opd/Lc)*(opd/Lc)):1;
+        const R=clamp(w*Rc+(1-w)*Ri,0,1), T=clamp(w*Tc+(1-w)*Ti,0,1);
+        return {R:R,T:T,A:clamp(1-R-T,0,1),R1:R1,r1:r,kz:kz,w:w,fieldAtt:bim};
+      }
+      function brewsterOf(N){
+        let best=0,bv=Infinity;
+        for(let i=0;i<=1800;i++){const th=i*Math.PI/3600,v=abs2(iface(N,Math.sin(th),'tm').r);if(v<bv){bv=v;best=th;}}
+        return {theta:best*180/Math.PI,Rmin:bv};
+      }
+      let brewsterCache={key:'',v:null};
       function calc(){
-        const b=bands[band], N=opticalN();
-        const theta=+root.getElementById('angle').value/100*Math.PI/180;
+        const b=bands[band], N=opticalN(), key=root.getElementById('material').value+band;
+        const theta=incDeg*Math.PI/180;
         const thick=Math.pow(10,+root.getElementById('thickness').value);
         const rough=Math.pow(10,+root.getElementById('roughness').value);
         const s1=Math.sin(theta), c1=Math.cos(theta);
-        const sin2=div(C(s1,0),N);
-        const cos2=csqrt(sub(C(1,0),mul(sin2,sin2)));
-        const Ncos2=mul(N,cos2);
-        let r;
-        if(pol==='te') r=div(sub(C(c1,0),Ncos2),add(C(c1,0),Ncos2));
-        else r=div(sub(C(N.re*c1,N.im*c1),cos2),add(C(N.re*c1,N.im*c1),cos2));
-        const R=clamp(abs2(r),0,1);
-        const kappa=Math.max(0,N.im);
-        const alpha=4*Math.PI*kappa/b.lambda;
-        const cosPath=Math.max(.05,Math.abs(cos2.re));
-        const tau=clamp(alpha*thick/cosPath,0,700);
-        const e1=Math.exp(-tau),e2=Math.exp(-2*tau);
-        const denom=Math.max(1e-12,1-R*R*e2);
-        const T=clamp((1-R)*(1-R)*e1/denom,0,1);
-        const Rtot=clamp(R+((1-R)*(1-R)*R*e2/denom),0,1);
-        const A=clamp(1-Rtot-T,0,1);
+        const sl=slabResponse(N,s1,b.lambda,thick,pol,b.Lc);
+        const Rs1=abs2(iface(N,s1,'te').r), Rp1=abs2(iface(N,s1,'tm').r);
         const specFactor=Math.exp(-Math.pow(4*Math.PI*rough*Math.max(.001,c1)/b.lambda,2));
-        const Rspec=Rtot*specFactor, Rdiff=Rtot-Rspec;
-        const depth=kappa>1e-14?b.lambda/(2*Math.PI*kappa):Infinity;
-        const crit=(band==='xray'&&N.re<1)?Math.sqrt(Math.max(0,2*(1-N.re)))*180/Math.PI:null;
-        return {b:b,N:N,theta:theta,thick:thick,rough:rough,R:Rtot,T:T,A:A,Rspec:Rspec,Rdiff:Rdiff,depth:depth,crit:crit,cos2:cos2,tau:tau};
+        const Rspec=sl.R*specFactor, Rdiff=sl.R-Rspec;
+        const kzi=sl.kz.im, depth=kzi>1e-14?b.lambda/(2*Math.PI*kzi):Infinity; // yüzeye dik alan 1/e mesafesi
+        const crit=(band==='xray'&&N.re<1)?Math.sqrt(2*(1-N.re))*180/Math.PI:null;
+        if(brewsterCache.key!==key)brewsterCache={key:key,v:brewsterOf(N)};
+        return {b:b,N:N,theta:theta,thick:thick,rough:rough,R:sl.R,T:sl.T,A:sl.A,Rspec:Rspec,Rdiff:Rdiff,depth:depth,crit:crit,
+          kz:sl.kz,R1:sl.R1,r1:sl.r1,w:sl.w,fieldAtt:sl.fieldAtt,Rs1:Rs1,Rp1:Rp1,brewster:brewsterCache.v,tir:crit!==null&&(90-incDeg)<crit};
       }
       function updateText(q){
-        root.getElementById('angleOut').value=(q.theta*180/Math.PI).toFixed(2)+'°';
-        root.getElementById('grazingOut').value=(90-q.theta*180/Math.PI).toFixed(2)+'°';
+        const gz=90-incDeg;
+        root.getElementById('angleOut').value=incDeg.toFixed(band==='xray'?3:2)+'°';
+        root.getElementById('grazingOut').value=gz.toFixed(band==='xray'?3:2)+'°';
         root.getElementById('thickOut').value=fmtLen(q.thick);
         root.getElementById('roughOut').value=fmtLen(q.rough);
         root.getElementById('lambdaMetric').textContent=fmtLen(q.b.lambda);
@@ -270,7 +303,12 @@
         root.getElementById('depthMetric').textContent=fmtLen(q.depth);
         root.getElementById('ratioMetric').textContent=isFinite(q.depth)?(q.thick/q.depth).toPrecision(3):'≈ 0';
         root.getElementById('roughRatioMetric').textContent=(q.rough/q.b.lambda).toPrecision(3);
-        root.getElementById('criticalMetric').textContent=q.crit===null?'—':q.crit.toFixed(3)+'° grazing';
+        root.getElementById('criticalMetric').textContent=q.crit===null?'—':q.crit.toFixed(3)+'°'+(q.tir?' · TER ✓':'');
+        const pct=function(v){if(!(v>1e-15))return '≈ 0';if(v<1e-3)return (100*v).toExponential(2)+'%';if(v>=.999)return (100*v).toPrecision(5)+'%';return (100*v).toFixed(1)+'%';}
+        root.getElementById('rsrpMetric').textContent=pct(q.Rs1)+' · '+pct(q.Rp1);
+        root.getElementById('phaseMetric').textContent=Math.sqrt(q.R1).toFixed(3)+' · '+(Math.atan2(q.r1.im,q.r1.re)*180/Math.PI).toFixed(1)+'°';
+        root.getElementById('brewsterMetric').textContent=q.brewster.theta.toFixed(band==='xray'?3:1)+'°'+(q.brewster.Rmin<1e-6?' (Rp = 0)':' (Rp min '+pct(q.brewster.Rmin)+')');
+        root.getElementById('regimeMetric').textContent=q.T<1e-9?'opak (geçiş yok)':(q.w>.9?'koherent (F–P)':q.w<.1?'inkoherent':'kısmen koherent');
         root.getElementById('visualTitle').textContent=q.b.label+' · '+mats[root.getElementById('material').value].label+' yüzeyi';
 
         const vals=[['spec',q.Rspec],['diff',q.Rdiff],['abs',q.A],['trans',q.T]];
@@ -288,52 +326,71 @@
         root.getElementById('atomicFlow').innerHTML='<strong>Atomik akış:</strong> '+atomic[2];
 
         let thicknessText,surfaceText;
-        if(band==='rf') thicknessText='İletkende kalınlık birkaç alan sönüm derinliğini geçtiğinde transmisyon çok küçülür. Dielektriklerde ise kalınlık, kayıp ve dalga boyuna bağlı iç yansımaları etkiler.';
-        if(band==='micro') thicknessText='Mikrodalgada santimetre ölçeğindeki kalınlık bile polar malzemelerde ciddi soğurma yaratabilir. Metal için yine birkaç skin depth yeterince kalındır.';
+        const matKey=root.getElementById('material').value, isMetal=matKey==='copper'||matKey==='aluminum';
+        if(band==='rf') thicknessText='İletkende kalınlık birkaç alan sönüm derinliğini geçtiğinde transmisyon çok küçülür. Dielektrik levha ise iki yüzlü bir Fabry–Pérot rezonatörüdür: d ≪ λ iken ön ve arka yüzey yansımaları zıt fazlı olup birbirini söndürür, 1 mm cam 100 MHz’de neredeyse görünmezdir; d = mλ/(2n cosθₜ) kalınlıklarında yansıma yine sıfıra iner.';
+        if(band==='micro') thicknessText='Mikrodalgada santimetre ölçeğindeki kalınlık bile polar malzemelerde ciddi soğurma yaratabilir. Kayıpsız dielektrik levhada yansıma kalınlıkla periyodik değişir (Fabry–Pérot; yarım dalga levha d = λ/(2n cosθₜ) yansımasızdır). Metal için yine birkaç skin depth yeterince kalındır.';
+        if((band==='rf'||band==='micro')&&isMetal) thicknessText+=' d ≪ δ olan ince metal filmde bile geçiş sınırlıdır: normal gelişte T ≈ 1/(1 + Z₀σd/2)² (Z₀ ≈ 377 Ω); 1 nm bakır bile 100 MHz’de gücün yalnız ~%0.7’sini geçirir.';
         if(band==='visible') thicknessText='Görünürde nanometre–mikrometre katmanlar önemlidir. Çok ince filmlerde ön ve arka yüzeyden dönen dalgalar girişim yaparak kaplama rengini ve yansımayı değiştirebilir.';
-        if(band==='xray') thicknessText='X-ışınında transmisyon yaklaşık Beer–Lambert yasasıyla kalınlığa çok duyarlıdır. Soğurma uzunluğu atom numarası ve foton enerjisine güçlü biçimde bağlıdır.';
+        if(band==='xray') thicknessText='X-ışınında transmisyon yaklaşık Beer–Lambert yasasıyla kalınlığa çok duyarlıdır: I = I₀e^(−μd), μ = 4πβ/λ (güç 1/e uzunluğu 1/μ, alan için 2/μ). Soğurma uzunluğu atom numarası ve foton enerjisine güçlü biçimde bağlıdır. θc altındaki grazing açıda alan yalnız birkaç nm derinliğe sızan sönümlü (evanesan) dalgadır.';
         surfaceText='Pürüzlülük / λ = '+(q.rough/q.b.lambda).toPrecision(3)+'. Yüzey λ’ya göre çok düzgünse koherent aynamsı bileşen baskındır; oran büyüdükçe aynamsı güç difüz saçılmaya kayar.';
         root.getElementById('thicknessText').textContent=thicknessText;
         root.getElementById('surfaceText').innerHTML='<strong>Yüzey:</strong> '+surfaceText;
       }
-      function resize(){
-        const r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
+      function fitCanvas(c,cc){
+        const r=c.getBoundingClientRect(),W=Math.max(1,r.width),Hh=Math.max(1,r.height);
+        c.width=Math.max(1,Math.floor(W*dpr));c.height=Math.max(1,Math.floor(Hh*dpr));cc.setTransform(dpr,0,0,dpr,0,0);
+        return [W,Hh];
       }
-      function wavePath(x0,y0,x1,y1,amp,wavelength,color,alpha){
-        const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+      function resize(){
+        dpr=Math.min(window.devicePixelRatio||1,2);
+        const a=fitCanvas(canvas,ctx);cw=a[0];ch=a[1];
+        const f=fitCanvas(fcanvas,fctx);fw=f[0];fh=f[1];
+        dirty=true;if(q){drawFresnel(q);draw(q);}
+      }
+      // fade: yol boyunca toplam alan sönümü (e^{−fade}); 0 → sönümsüz
+      function wavePath(x0,y0,x1,y1,amp,wavelength,color,alpha,fade){
+        const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
         ctx.strokeStyle=color;ctx.globalAlpha=alpha===undefined?1:alpha;ctx.lineWidth=2.2;ctx.beginPath();
         for(let s=0;s<=L;s+=3){
-          const fade=alpha===undefined?1:Math.exp(-s/L*2);
-          const off=Math.sin(s/wavelength*2*Math.PI-phase)*amp*fade;
+          const env=fade?Math.exp(-fade*s/L):1;
+          const off=Math.sin(s/wavelength*2*Math.PI-phase)*amp*env;
           const x=x0+ux*s+nx*off,y=y0+uy*s+ny*off;
           if(s===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
         }ctx.stroke();ctx.globalAlpha=1;
       }
       function draw(q){
-        const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;
+        const w=cw,h=ch;
         ctx.clearRect(0,0,w,h);ctx.fillStyle='#071427';ctx.fillRect(0,0,w,h);
         const slabX=w*.52, slabW=Math.max(42,Math.min(w*.28,70+Math.log10(q.thick/1e-9+1)*24));
         ctx.fillStyle='rgba(122,147,180,.18)';ctx.fillRect(slabX,0,slabW,h);
         ctx.strokeStyle='rgba(210,225,245,.45)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(slabX,0);ctx.lineTo(slabX,h);ctx.moveTo(slabX+slabW,0);ctx.lineTo(slabX+slabW,h);ctx.stroke();
 
-        const normalY=h*.52, theta=q.theta;
+        const normalY=h*.52, theta=q.theta, s1=Math.sin(theta);
         const rayLen=Math.min(w*.42,h*.55), dx=Math.cos(theta)*rayLen, dy=Math.sin(theta)*rayLen;
         const hit={x:slabX,y:normalY}, start={x:slabX-dx,y:normalY+dy}, refl={x:slabX-dx,y:normalY-dy};
         const wavePx=Math.max(12,Math.min(45,22+Math.log10(q.b.lambda/1e-9+1)*2));
-        wavePath(start.x,start.y,hit.x,hit.y,6,wavePx,'#8fd6ff',1);
-        wavePath(hit.x,hit.y,refl.x,refl.y,6,wavePx,'#f6c26a',Math.max(.08,Math.sqrt(q.Rspec)));
+        wavePath(start.x,start.y,hit.x,hit.y,6,wavePx,'#8fd6ff',1,0);
+        wavePath(hit.x,hit.y,refl.x,refl.y,6,wavePx,'#f6c26a',Math.max(.08,Math.sqrt(q.Rspec)),0);
 
-        const tangle=Math.atan2(Math.sin(theta),Math.max(.05,q.N.re));
-        const tx=slabW,ty=Math.tan(tangle)*slabW;
-        const endIn={x:slabX+tx,y:normalY-ty};
-        wavePath(hit.x,hit.y,endIn.x,endIn.y,5,wavePx*.8,'#d986a4',Math.max(.08,Math.sqrt(Math.max(0,1-q.R))));
-        const out={x:Math.min(w-10,endIn.x+Math.min(w*.25,170)),y:endIn.y-Math.tan(theta)*Math.min(w*.25,170)};
-        wavePath(endIn.x,endIn.y,out.x,out.y,5,wavePx,'#8ce0b4',Math.max(.05,Math.sqrt(q.T)));
+        // Kırılan dalga: faz vektörü (k0 sinθ, k0 Re kz) → Snell; sönüm Im kz ile (yüzeye dik)
+        const kzr=Math.max(1e-6,q.kz.re), tangle=Math.atan2(s1,kzr), nEff=Math.hypot(s1,kzr);
+        const maxRise=h*.45, Lfull=slabW/Math.cos(tangle), Lin=Math.min(Lfull,maxRise/Math.max(1e-6,Math.sin(tangle)));
+        const endIn={x:slabX+Lin*Math.cos(tangle),y:normalY-Lin*Math.sin(tangle)};
+        const fadeIn=Math.min(9,q.fieldAtt*(Lin/Lfull));
+        const evanescent=q.tir||Lin<Lfull*.98;
+        wavePath(hit.x,hit.y,endIn.x,endIn.y,5,wavePx/clamp(nEff,.6,4),'#d986a4',Math.max(.12,Math.sqrt(Math.max(0,1-q.R1))),evanescent?Math.max(fadeIn,3):fadeIn);
+        if(!evanescent){
+          const oL=Math.min(w*.25,170),out={x:Math.min(w-10,endIn.x+oL),y:endIn.y-Math.tan(theta)*oL};
+          wavePath(endIn.x,endIn.y,out.x,out.y,5,wavePx,'#8ce0b4',Math.max(.05,Math.sqrt(q.T)),0);
+        }else{
+          ctx.fillStyle='rgba(217,134,164,.9)';ctx.font='11px system-ui';ctx.fillText(q.tir?'evanesan alan (TER)':'sönümlü alan',slabX+6,normalY+18);
+        }
 
         ctx.strokeStyle='rgba(255,255,255,.28)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(slabX-120,normalY);ctx.lineTo(slabX+slabW+120,normalY);ctx.stroke();ctx.setLineDash([]);
         ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='12px system-ui';ctx.fillText('normal',slabX-58,normalY-8);
         ctx.fillStyle='#d8e4f4';ctx.fillText(mats[root.getElementById('material').value].label,slabX+8,24);
         ctx.fillStyle='rgba(216,228,244,.68)';ctx.fillText(fmtLen(q.thick),slabX+8,43);
+        if(band==='xray'){ctx.fillStyle='rgba(216,228,244,.6)';ctx.fillText('açılar görünürlük için büyütüldü',12,20);}
 
         const atoms=18;
         for(let i=0;i<atoms;i++){
@@ -343,25 +400,69 @@
           ctx.fillStyle='rgba(115,175,255,.8)';ctx.beginPath();ctx.arc(x+sway,y,2.1,0,Math.PI*2);ctx.fill();
         }
       }
+      // Tek yüzey Fresnel eğrileri: R_s, R_p — X-ışınında grazing açıya (0–4θc) göre
+      function drawFresnel(q){
+        const w=fw,h=fh,c=fctx,N=q.N,L=44,Rr=12,T=18,B=24,pw=Math.max(10,w-L-Rr),ph=Math.max(10,h-T-B);
+        c.clearRect(0,0,w,h);c.fillStyle='#fbfcfe';c.fillRect(0,0,w,h);
+        const xr=band==='xray'&&q.crit?Math.max(4*q.crit,1.25*(90-incDeg)):90;
+        const toX=function(v){return L+v/xr*pw;},toY=function(R){return T+(1-R)*ph;};
+        c.strokeStyle='#d3dce8';c.lineWidth=1;c.beginPath();c.moveTo(L,T);c.lineTo(L,T+ph);c.lineTo(L+pw,T+ph);c.stroke();
+        c.fillStyle='#61728a';c.font='11px system-ui';
+        c.fillText('1',L-12,T+4);c.fillText('0',L-12,T+ph+3);c.fillText('0.5',L-24,T+ph/2+4);
+        const ticks=band==='xray'?[0,xr/4,xr/2,3*xr/4,xr]:[0,30,60,90];
+        ticks.forEach(function(t){c.fillText(band==='xray'?t.toFixed(2)+'°':t+'°',toX(t)-10,h-8);});
+        c.fillText(band==='xray'?'grazing açı →':'geliş açısı θ →',L+pw-(band==='xray'?78:92),h-8+0*T);
+        const curve=function(pl,color){
+          c.strokeStyle=color;c.lineWidth=2;c.beginPath();
+          for(let i=0;i<=240;i++){const v=i/240*xr,th=band==='xray'?(90-v):v,Rv=abs2(iface(N,Math.sin(th*Math.PI/180),pl).r);
+            const x=toX(v),y=toY(Rv);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+          c.stroke();
+        };
+        curve('te','#2f7fd1');curve('tm','#d1802f');
+        const cur=band==='xray'?90-incDeg:incDeg;
+        c.strokeStyle='rgba(85,59,147,.7)';c.setLineDash([4,4]);c.beginPath();c.moveTo(toX(cur),T);c.lineTo(toX(cur),T+ph);c.stroke();c.setLineDash([]);
+        if(band!=='xray'&&q.brewster){c.fillStyle='#d1802f';const bx=toX(q.brewster.theta);c.beginPath();c.arc(bx,toY(q.brewster.Rmin),3.5,0,Math.PI*2);c.fill();c.fillText('θB',bx-6,toY(q.brewster.Rmin)-7);}
+        if(band==='xray'&&q.crit){c.strokeStyle='rgba(200,60,60,.6)';c.beginPath();c.moveTo(toX(q.crit),T);c.lineTo(toX(q.crit),T+ph);c.stroke();c.fillStyle='#b44';c.fillText('θc',toX(q.crit)+3,T+ph-6);}
+        c.fillStyle='#2f7fd1';c.fillText('R_s',L+8,T-5);c.fillStyle='#d1802f';c.fillText('R_p',L+40,T-5);
+        c.fillStyle='#4f6178';c.fillText('tek yüzey |r|² (vakum → malzeme)',Math.min(L+80,w-200),T-5);
+      }
+      function syncAngle(){
+        root.getElementById('angle').value=String(Math.round(incDeg*100));
+        root.getElementById('grazing').value=String(Math.round((90-incDeg)*1000));
+        dirty=true;
+      }
       function setBand(next){
         band=next;
         root.querySelectorAll('[data-band]').forEach(function(b){b.classList.toggle('active',b.dataset.band===band);});
-        if(band==='xray'){root.getElementById('angle').value=8970;root.getElementById('thickness').value=-5;root.getElementById('roughness').value=-10;}
-        else if(band==='visible'){root.getElementById('angle').value=4500;root.getElementById('thickness').value=-6;root.getElementById('roughness').value=-8;}
-        else if(band==='micro'){root.getElementById('angle').value=4500;root.getElementById('thickness').value=-2;root.getElementById('roughness').value=-4;}
-        else{root.getElementById('angle').value=4500;root.getElementById('thickness').value=-3;root.getElementById('roughness').value=-4;}
+        if(band==='xray'){incDeg=89.7;root.getElementById('thickness').value=-5;root.getElementById('roughness').value=-10;}
+        else if(band==='visible'){incDeg=45;root.getElementById('thickness').value=-6;root.getElementById('roughness').value=-8;}
+        else if(band==='micro'){incDeg=45;root.getElementById('thickness').value=-2;root.getElementById('roughness').value=-4;}
+        else{incDeg=45;root.getElementById('thickness').value=-3;root.getElementById('roughness').value=-4;}
+        root.getElementById('grazing').hidden=band!=='xray';
+        syncAngle();
       }
       function frame(ts){
-        if(!last)last=ts;phase+=Math.min(.05,(ts-last)/1000)*4;last=ts;
-        const q=calc();updateText(q);draw(q);requestAnimationFrame(frame);
+        raf=0;
+        if(!last)last=ts;if(!reduceMotion)phase+=Math.min(.05,(ts-last)/1000)*4;last=ts;
+        if(dirty||!q){q=calc();updateText(q);drawFresnel(q);dirty=false;}
+        draw(q);schedule();
       }
+      function schedule(){if(!raf&&!root.hidden&&onScreen)raf=requestAnimationFrame(frame);}
+      function invalidate(){dirty=true;schedule();}
 
-      root.querySelectorAll('[data-band]').forEach(function(btn){btn.addEventListener('click',function(){setBand(btn.dataset.band);});});
-      ['material','angle','thickness','roughness'].forEach(function(id){root.getElementById(id).addEventListener('input',function(){});});
-      root.getElementById('teBtn').addEventListener('click',function(){pol='te';this.classList.add('active');root.getElementById('tmBtn').classList.remove('active');});
-      root.getElementById('tmBtn').addEventListener('click',function(){pol='tm';this.classList.add('active');root.getElementById('teBtn').classList.remove('active');});
+      root.querySelectorAll('[data-band]').forEach(function(btn){btn.addEventListener('click',function(){setBand(btn.dataset.band);invalidate();});});
+      ['material','thickness','roughness'].forEach(function(id){root.getElementById(id).addEventListener('input',invalidate);root.getElementById(id).addEventListener('change',invalidate);});
+      root.getElementById('angle').addEventListener('input',function(){incDeg=+this.value/100;root.getElementById('grazing').value=String(Math.round((90-incDeg)*1000));invalidate();});
+      root.getElementById('grazing').addEventListener('input',function(){incDeg=90-(+this.value)/1000;root.getElementById('angle').value=String(Math.round(incDeg*100));invalidate();});
+      root.getElementById('teBtn').addEventListener('click',function(){pol='te';this.classList.add('active');root.getElementById('tmBtn').classList.remove('active');invalidate();});
+      root.getElementById('tmBtn').addEventListener('click',function(){pol='tm';this.classList.add('active');root.getElementById('teBtn').classList.remove('active');invalidate();});
+      root.getElementById('teBtn').setAttribute('aria-pressed','true');
+      root.addEventListener('visibilitychange',function(){if(root.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else schedule();});
+      if('IntersectionObserver' in window){new IntersectionObserver(function(es){onScreen=es[es.length-1].isIntersecting;if(onScreen){last=0;schedule();}}).observe(canvas);}
+      if('ResizeObserver' in window){new ResizeObserver(function(){resize();}).observe(canvas);}
       window.addEventListener('resize',resize);
-      resize();requestAnimationFrame(frame);
+      incDeg=+root.getElementById('angle').value/100;
+      resize();schedule();
     })();
   </script>
 </body>

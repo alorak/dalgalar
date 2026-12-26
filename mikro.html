@@ -27,23 +27,23 @@
     .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eee9ff;color:#5f4998;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
     .intro-note{padding:17px 18px;border-radius:17px;background:#fff;border:1px solid var(--line);color:#4d5f76}
     .selector-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
-    .selector{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px;text-align:left;color:#41536b}
+    .selector{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px;text-align:left;color:#41536b;min-height:44px;touch-action:manipulation}
     .selector strong{display:block;font-size:.98rem}.selector span{display:block;color:var(--muted);font-size:.74rem;margin-top:3px}
     .selector.active{background:#142a4d;color:#fff;border-color:#142a4d}.selector.active span{color:#d9e5f7}
     .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
     .card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
     .visual-card{overflow:hidden}.visual-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 17px;border-bottom:1px solid var(--line)}
     .visual-head p{margin:3px 0 0;color:var(--muted);font-size:.8rem}
-    .scale-tabs{display:flex;gap:7px;flex-wrap:wrap}.scale-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-weight:800;color:#4e6179}.scale-btn.active{background:#553b93;color:#fff;border-color:#553b93}.source-tabs{display:grid;grid-template-columns:1fr 1.35fr;gap:7px}.source-btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 8px;font-weight:800;color:#4e6179;font-size:.78rem}.source-btn.active{background:#17365f;color:#fff;border-color:#17365f}
-    .canvas-wrap{position:relative;background:#071427}.canvas-wrap canvas{display:block;width:100%;height:590px;touch-action:none}
+    .scale-tabs{display:flex;gap:7px;flex-wrap:wrap}.scale-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;min-height:44px;display:inline-flex;align-items:center;font-weight:800;color:#4e6179}.scale-btn.active{background:#553b93;color:#fff;border-color:#553b93}.source-tabs{display:grid;grid-template-columns:1fr 1.35fr;gap:7px}.source-btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 8px;min-height:44px;font-weight:800;color:#4e6179;font-size:.78rem;touch-action:manipulation}.source-btn.active{background:#17365f;color:#fff;border-color:#17365f}
+    .canvas-wrap{position:relative;background:#071427}.canvas-wrap canvas{display:block;width:100%;height:590px}
     .overlay{position:absolute;left:14px;bottom:14px;max-width:min(560px,calc(100% - 28px));padding:8px 10px;border-radius:10px;background:rgba(7,20,39,.82);color:#e5edf8;font-size:.75rem;backdrop-filter:blur(5px)}.secondary-legend{position:absolute;right:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:390px;padding:7px 9px;border-radius:10px;background:rgba(7,20,39,.8);color:#e5edf8;font-size:.7rem;backdrop-filter:blur(5px)}.secondary-legend span{display:flex;align-items:center;gap:5px}.sec-dot{width:8px;height:8px;border-radius:50%;display:inline-block}.sec-fwd{background:#8fe3b9}.sec-back{background:#b99cff}.sec-net{background:#f4c46c}
     .depth-card{border-top:1px solid var(--line);background:#fbfcfe;padding:13px 16px}.depth-card canvas{display:block;width:100%;height:120px}
     .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px 15px;border-top:1px solid var(--line);background:#fff}.metric{padding:10px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}.metric strong{display:block;font-size:1rem}.metric span{font-size:.69rem;color:var(--muted)}
     .panel{padding:18px;box-shadow:none}.panel h2{font-size:1rem;margin:0 0 14px}
-    .control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;font-weight:750;margin-bottom:6px}.control output{color:#526984}.control input[type=range]{width:100%;accent-color:var(--accent)}.control-hint{margin:-7px 0 13px;color:var(--muted);font-size:.71rem}.thickness-summary{margin:2px 0 15px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}.thickness-summary strong{display:block;font-size:.82rem;margin-bottom:5px}.thickness-summary p{margin:0;color:#566980;font-size:.76rem;line-height:1.5}
+    .control{margin-bottom:14px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;font-weight:750;margin-bottom:6px}.control output{color:#526984}.control input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--accent);touch-action:pan-y}.control-hint{margin:-7px 0 13px;color:var(--muted);font-size:.71rem}.thickness-summary{margin:2px 0 15px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}.thickness-summary strong{display:block;font-size:.82rem;margin-bottom:5px}.thickness-summary p{margin:0;color:#566980;font-size:.76rem;line-height:1.5}
     select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#263a55}
-    .switch{display:flex;align-items:center;gap:9px;font-size:.8rem;font-weight:750;margin:9px 0}.switch input{width:18px;height:18px;accent-color:var(--accent)}
-    .actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 17px}.btn{border:0;border-radius:11px;padding:9px 12px;background:#553b93;color:#fff;font-weight:800}.btn.alt{background:#eef2f7;color:#39516e;border:1px solid var(--line)}
+    .switch{display:flex;align-items:center;gap:9px;font-size:.8rem;font-weight:750;margin:2px 0;min-height:40px;cursor:pointer}.switch input{width:18px;height:18px;accent-color:var(--accent)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 17px}.btn{border:0;border-radius:11px;padding:9px 14px;min-height:44px;background:#553b93;color:#fff;font-weight:800;touch-action:manipulation}.btn.alt{background:#eef2f7;color:#39516e;border:1px solid var(--line)}
     .response{border-top:1px solid var(--line);padding-top:15px}.response h3{font-size:.94rem;margin:0 0 8px}.response p{font-size:.82rem;color:#52667f;margin:0 0 10px}
     .flow{padding:11px 12px;border-radius:12px;background:#0f1f37;color:#dce8f7;font-size:.78rem;line-height:1.65}.flow strong{color:#fff}
     .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}.mini{padding:10px;border:1px solid var(--line);border-radius:11px;background:#f8fafc}.mini strong{display:block;font-size:.92rem}.mini span{font-size:.69rem;color:var(--muted)}
@@ -51,7 +51,7 @@
     .note{margin-top:16px;padding:13px 15px;border-left:4px solid #d18c31;background:#fff8e8;border-radius:0 12px 12px 0;color:#71490f;font-size:.83rem}
     .formula{font:600 .76rem "SFMono-Regular",Consolas,monospace;background:#101f37;color:#dbe8f8;border-radius:12px;padding:11px 12px;margin-top:10px;line-height:1.7}
     @media(max-width:1000px){.intro,.layout{grid-template-columns:1fr}.selector-row{grid-template-columns:1fr 1fr}.panel{order:-1}.explain{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr 1fr}}
-    @media(max-width:620px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.selector-row{grid-template-columns:1fr}.canvas-wrap canvas{height:450px}.metrics{grid-template-columns:1fr 1fr}.explain{grid-template-columns:1fr}.visual-head{align-items:flex-start;flex-direction:column}}
+    @media(max-width:620px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.selector-row{grid-template-columns:1fr 1fr}.selector{padding:10px}.canvas-wrap canvas{height:400px}.overlay{position:static;max-width:none;border-radius:0;backdrop-filter:none;background:#0b1a31}.secondary-legend{left:8px;right:8px;top:8px;max-width:none;font-size:.64rem}.depth-card canvas{height:150px}.metric strong{font-size:.92rem}.metrics{grid-template-columns:1fr 1fr}.explain{grid-template-columns:1fr}.visual-head{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
 <body>
@@ -107,9 +107,9 @@
           <div class="metric"><strong id="lambdaVal">3.00 m</strong><span>dalga boyu λ</span></div>
           <div class="metric"><strong id="spacingVal">0.361 nm</strong><span>atomik / örgü ölçeği</span></div>
           <div class="metric"><strong id="ratioVal">8.3×10⁹</strong><span>λ / atom aralığı</span></div>
-          <div class="metric"><strong id="depthVal">6.6 µm</strong><span>karakteristik alan sönüm mesafesi</span></div>
+          <div class="metric"><strong id="depthVal">6.6 µm</strong><span>alan sönüm mesafesi δ ⟂ yüzey (1/e alan)</span></div>
           <div class="metric"><strong id="photonVal">4.14×10⁻⁷ eV</strong><span>foton enerjisi hf</span></div>
-          <div class="metric"><strong id="reflectVal">—</strong><span>toplam geri yansıyan güç</span></div>
+          <div class="metric"><strong id="reflectVal">—</strong><span>toplam geri yansıyan güç (s+p ort.)</span></div>
           <div class="metric"><strong id="enterVal">—</strong><span>ilk yüzeyden numuneye giren</span></div>
           <div class="metric"><strong id="absorbVal">—</strong><span>numunede soğurulan güç</span></div>
           <div class="metric"><strong id="transmitVal">—</strong><span>arka taraftan çıkan güç</span></div>
@@ -124,13 +124,13 @@
         <div class="control"><label for="material">Malzeme</label><select id="material">
           <option value="copper">Bakır · metal / kristal</option>
           <option value="aluminum">Alüminyum · metal / kristal</option>
-          <option value="silicon">Silisyum · yarıiletken / kristal</option>
+          <option value="silicon">Silisyum · yarıiletken / kristal (yüksek dirençli)</option>
           <option value="glass">Cam · dielektrik / amorf</option>
           <option value="water">Su · polar moleküler (düşük iletkenlik)</option>
           <option value="nacl">NaCl · iyonik kristal</option>
         </select></div>
-        <div class="control"><label>Geliş açısı · yüzey normaline göre <output id="angleOut">35°</output></label><input id="angle" type="range" min="0" max="895" value="350"></div>
-        <div class="control"><label>Alan genliği <output id="fieldOut">1.00×</output></label><input id="field" type="range" min="20" max="180" value="100"></div>
+        <div class="control"><label for="angle">Geliş açısı · yüzey normaline göre <output id="angleOut">35°</output></label><input id="angle" type="range" min="0" max="899" value="350"></div>
+        <div class="control"><label for="field">Alan genliği <output id="fieldOut">1.00×</output></label><input id="field" type="range" min="20" max="180" value="100"></div>
         <div class="control">
           <label>Gelen dalga modeli</label>
           <div class="source-tabs">
@@ -138,15 +138,15 @@
             <button class="source-btn active" id="farSourceBtn" type="button">Uzak kaynak · demet</button>
           </div>
         </div>
-        <div class="control" id="beamCountControl"><label>Paralel dalga izi <output id="beamCountOut">5</output></label><input id="beamCount" type="range" min="3" max="9" step="2" value="5"></div>
+        <div class="control" id="beamCountControl"><label for="beamCount">Paralel dalga izi <output id="beamCountOut">5</output></label><input id="beamCount" type="range" min="3" max="9" step="2" value="5"></div>
         <div class="control-hint" id="beamHint">Uzak kaynakta dalga cepheleri numuneye yaklaşık düzlemsel ve paralel gelir. İz sayısı yalnız görsel yoğunluğu değiştirir.</div>
-        <div class="control"><label>Numune kalınlığı <output id="thicknessOut">10.0 cm</output></label><input id="thickness" type="range" min="-9" max="1" step="0.05" value="-1"></div>
+        <div class="control"><label for="thickness">Numune kalınlığı <output id="thicknessOut">10.0 cm</output></label><input id="thickness" type="range" min="-9" max="1" step="0.05" value="-1"></div>
         <div class="control-hint">Çizimde numune genişliği logaritmik ölçekle değişir; nm–m aralığını aynı sahnede görünür tutar.</div>
         <div class="thickness-summary">
           <strong id="thicknessState">d/δ = 0.20 · ince / geçirgen</strong>
           <p id="thicknessExplain">Kalınlık karakteristik sönüm mesafesinden küçük; alan arka yüzeye güçlü biçimde ulaşabiliyor.</p>
         </div>
-        <div class="control"><label>Animasyon hızı <output id="speedOut">1.0×</output></label><input id="speed" type="range" min="0" max="20" value="10"></div>
+        <div class="control"><label for="speed">Animasyon hızı <output id="speedOut">1.0×</output></label><input id="speed" type="range" min="0" max="20" value="10"></div>
 
         <label class="switch"><input id="showField" type="checkbox" checked> Gelen / yansıyan / içeride ilerleyen / çıkan alanı göster</label>
         <label class="switch"><input id="showElectrons" type="checkbox" checked> Elektron / dipol cevabını göster</label>
@@ -160,8 +160,8 @@
           <p id="responseText">İletim elektronları alanla sürüklenir; kolektif akımın ürettiği alan gelen dalgayı büyük ölçüde geri yollar.</p>
           <div class="flow" id="responseFlow"><strong>Akış:</strong> E alanı → elektron sürüklenmesi → yüzey akımı → geri yönde koherent alan.</div>
           <div class="mini-grid">
-            <div class="mini"><strong id="phaseLagVal">≈ 90°</strong><span>örnek yanıt faz gecikmesi</span></div>
-            <div class="mini"><strong id="braggVal">—</strong><span>Bragg durumu</span></div>
+            <div class="mini"><strong id="phaseLagVal">≈ 90°</strong><span>arg χ · P’nin E’ye göre faz gecikmesi</span></div>
+            <div class="mini"><strong id="braggVal">—</strong><span>Bragg (111) · düzlemler yüzeye paralel varsayımı</span></div>
             <div class="mini"><strong id="crystalVal">Kristal</strong><span>uzun menzilli düzen</span></div>
             <div class="mini"><strong id="mechanismVal">Drude</strong><span>öğretici model</span></div>
             <div class="mini"><strong id="bulkBackVal">≈ 0</strong><span>homojen hacimde net geri alan</span></div>
@@ -180,7 +180,7 @@
     </section>
 
     <div class="note"><strong>Uzak kaynak / dalga demeti:</strong> Kaynak numuneden dalga boyuna göre çok uzaktaysa yüzeye ulaşan küçük bölge yaklaşık bir <strong>düzlemsel dalga</strong> gibi modellenebilir. Paralel sinüzoidal izler tek tek farklı dalgalar değil, aynı dalga alanının farklı kesitleridir; soluk paralel çizgiler eş-faz dalga cephelerini gösterir. Bu mod fizik hesabını değiştirmez, yalnız uzaktaki kaynak geometrisini daha doğru görselleştirir.</div>
-    <div class="note"><strong>Numune kalınlığı:</strong> Slider fiziksel kalınlık <em>d</em>’yi değiştirir. Çizimde arka yüzey logaritmik ölçekle sağa-sola hareket eder. Asıl fiziksel ölçüt <strong>d/δ</strong> oranıdır: d ≪ δ ise alan arka yüzeye rahat ulaşır; d ≳ δ olduğunda belirgin sönüm; d ≫ δ olduğunda numune pratik olarak opak davranır. “Arka yüzeye ulaşan” değerler yalnız malzeme içindeki sönümü, “arka taraftan çıkan” değer ise buna iki yüzeydeki yansımaları da dahil eder.</div>
+    <div class="note"><strong>Numune kalınlığı:</strong> Slider fiziksel kalınlık <em>d</em>’yi değiştirir. Çizimde arka yüzey logaritmik ölçekle sağa-sola hareket eder. Asıl fiziksel ölçüt <strong>d/δ</strong> oranıdır: d ≪ δ ise alan arka yüzeye rahat ulaşır; d ≳ δ olduğunda belirgin sönüm; d ≫ δ olduğunda numune pratik olarak opak davranır. “Arka yüzeye ulaşan” değerler yalnız malzeme içindeki sönümü, “arka taraftan çıkan” değer ise buna iki yüzeydeki yansımaları da dahil eder. Yansıma/geçiş, kompleks indisli (N = √ε, Im N ≥ 0) iki yüzlü levha için Fresnel + çoklu yansıma (Fabry–Pérot) ile, s ve p polarizasyonunun ortalaması olarak hesaplanır; RF/mikrodalgada koherent, görünürde (~10 µm) ve X-ışınında (~1 µm) varsayılan koherens uzunluğundan büyük yol farklarında faz ortalamalıdır. Bu yüzden d ≪ λ olan ince dielektrik levha neredeyse yansımasızdır, d ≪ δ olan ince metal film ise T ≈ 1/(1 + Z₀σd/2)² kadar geçirir. δ burada alan için 1/e mesafesidir; güç (yoğunluk) δ/2’de 1/e’ye düşer. X-ışınında (n = 1 − δₓ + iβ) güç zayıflama uzunluğu 1/μ = λ/(4πβ), alan sönüm mesafesi 2/μ’dür.</div>
     <div class="note"><strong>Hacim içi yeniden yayım:</strong> Homojen bir dielektrik/yarıiletkende her indüklenmiş dipol hem ileri hem geri yönlere ikincil alan üretir. Hacmin içindeki geri yönlü katkılar faz ilişkileri nedeniyle büyük ölçüde birbirini söndürür; ileri katkılar ise koherent birleşerek malzeme içindeki dalgayı oluşturur. Sınırda bu simetri bozulduğu için net geri alan kalır ve makroskopik yansıma oluşur. Kusur, katman veya indis değişimi varsa hacim içi geri saçılma artık tam iptal olmayabilir.</div>
     <div class="note"><strong>Ölçek uyarısı:</strong> Mikro görünüm milyonlarca atomu tek tek çizmek yerine kolektif hücrelerle temsil eder. Atomik elektron/hol ve bant resmi ayrı Nano sayfasında ele alınır. X-ışını soğurma olayları olasılıksal süreçlerin şematik gösterimidir. “Su” modeli düşük iletkenlikli suyu temsil eder; tuzlu/iyonik su RF’de çok daha kuvvetli sönüm gösterebilir.</div>
   </main>
@@ -188,28 +188,81 @@
   <script>
     (function(){
       const root=document, canvas=root.getElementById('microCanvas'), ctx=canvas.getContext('2d'), depthCanvas=root.getElementById('depthCanvas'), dctx=depthCanvas.getContext('2d');
-      const dpr=Math.min(window.devicePixelRatio||1,2), c0=299792458, hEV=4.135667696e-15, mu0=4*Math.PI*1e-7;
-      let band='rf', scale='micro', sourceMode='beam', running=true, time=0, last=0;
+      let dpr=Math.min(window.devicePixelRatio||1,2);
+      const c0=299792458, hEV=4.135667696e-15, mu0=4*Math.PI*1e-7, eps0=8.8541878128e-12;
+      let band='rf', scale='micro', sourceMode='beam', running=true, time=0, last=0, rCache=null, dirty=true, raf=0, onScreen=true, cw=1, ch=1, dw=1, dh=1;
 
       const bands={
-        rf:{label:'RF',f:1e8,lambda:c0/1e8},
-        micro:{label:'Mikrodalga',f:2.45e9,lambda:c0/2.45e9},
-        visible:{label:'Görünür',f:c0/550e-9,lambda:550e-9},
-        xray:{label:'X-ışını',f:c0/0.12398e-9,lambda:0.12398e-9}
+        rf:{label:'RF',f:1e8,lambda:c0/1e8,Lc:Infinity},
+        micro:{label:'Mikrodalga',f:2.45e9,lambda:c0/2.45e9,Lc:Infinity},
+        visible:{label:'Görünür',f:c0/550e-9,lambda:550e-9,Lc:10e-6},
+        xray:{label:'X-ışını',f:c0/0.12398e-9,lambda:0.12398e-9,Lc:1e-6}
       };
 
+      // Bant başına malzeme parametreleri (Yüzey sayfasıyla aynı):
+      //  RF/mikrodalga: ε = er + i(er·tanδ + σ/ωε₀); görünür (550 nm): N = n + iκ; X-ışını (10 keV): N = 1 − δ + iβ.
+      //  δ = r_e λ² n_e/2π; β = μλ/4π (NIST XCOM μ/ρ). NaCl X-ışını β yaklaşık (±%30).
       const mats={
-        copper:{label:'Bakır',type:'metal',crystal:true,a:.361e-9,d111:.208e-9,sigma:5.8e7,n:{rf:80,micro:80,visible:.65,xray:1},R:{rf:.995,micro:.995,visible:.92,xray:.001},depth:{rf:6.6e-6,micro:1.34e-6,visible:12e-9,xray:8e-6}},
-        aluminum:{label:'Alüminyum',type:'metal',crystal:true,a:.405e-9,d111:.234e-9,sigma:3.5e7,n:{rf:70,micro:70,visible:1.44,xray:1},R:{rf:.994,micro:.994,visible:.91,xray:.001},depth:{rf:8.5e-6,micro:1.72e-6,visible:7e-9,xray:25e-6}},
-        silicon:{label:'Silisyum',type:'semiconductor',crystal:true,a:.543e-9,d111:.314e-9,n:{rf:3.42,micro:3.42,visible:3.88,xray:1},depth:{rf:.5,micro:.12,visible:3e-6,xray:180e-6}},
-        glass:{label:'Cam',type:'dielectric',crystal:false,a:.30e-9,n:{rf:2.12,micro:2.05,visible:1.52,xray:1},depth:{rf:12,micro:2.5,visible:.08,xray:600e-6}},
-        water:{label:'Su',type:'polar',crystal:false,a:.31e-9,n:{rf:8.83,micro:8.4,visible:1.333,xray:1},depth:{rf:20,micro:.04,visible:10,xray:2e-3}},
-        nacl:{label:'NaCl',type:'ionic',crystal:true,a:.564e-9,d111:.326e-9,n:{rf:2.43,micro:2.4,visible:1.54,xray:1},depth:{rf:8,micro:2,visible:.2,xray:350e-6}}
+        copper:{label:'Bakır',type:'metal',crystal:true,a:.361e-9,d111:.208e-9,sigma:5.8e7,
+          p:{rf:{er:1,sigma:5.8e7},micro:{er:1,sigma:5.8e7},visible:{n:1.02,k:2.58},xray:{delta:1.63e-5,beta:1.9e-6}}},
+        aluminum:{label:'Alüminyum',type:'metal',crystal:true,a:.405e-9,d111:.234e-9,sigma:3.5e7,
+          p:{rf:{er:1,sigma:3.5e7},micro:{er:1,sigma:3.5e7},visible:{n:.96,k:6.69},xray:{delta:5.4e-6,beta:7.0e-8}}},
+        silicon:{label:'Silisyum',type:'semiconductor',crystal:true,a:.543e-9,d111:.314e-9,
+          p:{rf:{er:11.7,sigma:.01},micro:{er:11.7,sigma:.01},visible:{n:4.08,k:.028},xray:{delta:4.8e-6,beta:7.8e-8}}},
+        glass:{label:'Cam',type:'dielectric',crystal:false,a:.30e-9,
+          p:{rf:{er:4.5,tand:.005},micro:{er:4.2,tand:.012},visible:{n:1.52,k:1e-8},xray:{delta:5.2e-6,beta:5.0e-8}}},
+        water:{label:'Su',type:'polar',crystal:false,a:.31e-9,
+          p:{rf:{er:78,tand:.012},micro:{er:77,tand:.12},visible:{n:1.333,k:2.5e-9},xray:{delta:2.3e-6,beta:5.3e-9}}},
+        nacl:{label:'NaCl',type:'ionic',crystal:true,a:.564e-9,d111:.326e-9,
+          p:{rf:{er:5.9,tand:2e-4},micro:{er:5.9,tand:3e-4},visible:{n:1.544,k:1e-9},xray:{delta:4.3e-6,beta:8.7e-8}}}
       };
+
+      // --- kompleks sayı ve levha fiziği (e^{−iωt} kuralı) ---
+      function C(re,im){return {re:re,im:im||0}}
+      function add(a,b){return C(a.re+b.re,a.im+b.im)}
+      function sub(a,b){return C(a.re-b.re,a.im-b.im)}
+      function mul(a,b){return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
+      function div(a,b){const d=b.re*b.re+b.im*b.im||1e-300;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)}
+      function abs2(a){return a.re*a.re+a.im*a.im}
+      // Ana dal √z (Re ≥ 0); Im ≪ Re iken iptal hatası olmaması için kararlı biçim
+      function csqrt(z){const x=z.re,y=z.im,r=Math.hypot(x,y);if(r===0)return C(0,0);if(x>=0){const t=Math.sqrt((r+x)/2);return C(t,y/(2*t));}const t=Math.sqrt((r-x)/2);return C(Math.abs(y)/(2*t),y<0?-t:t);}
+      function cexpi(z){const m=Math.exp(-z.im);return C(m*Math.cos(z.re),m*Math.sin(z.re));}
+      function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+      function epsOf(p,f){
+        if(p.n!==undefined)return mul(C(p.n,p.k),C(p.n,p.k));
+        if(p.delta!==undefined){const N=C(1-p.delta,p.beta);return mul(N,N);}
+        return C(p.er,p.er*(p.tand||0)+(p.sigma?p.sigma/(2*Math.PI*f*eps0):0));
+      }
+      function indexOf(p,f){ // N = √ε, Im N ≥ 0 dalı
+        if(p.n!==undefined)return C(p.n,p.k);
+        if(p.delta!==undefined)return C(1-p.delta,p.beta);
+        let N=csqrt(epsOf(p,f));if(N.im<0)N=C(-N.re,-N.im);return N;
+      }
+      function kzOf(N,s){let kz=csqrt(sub(mul(N,N),C(s*s,0)));if(kz.im<0||(kz.im===0&&kz.re<0))kz=C(-kz.re,-kz.im);return kz;}
+      function iface(N,s,pl){
+        const kz=kzOf(N,s), q0=C(Math.sqrt(Math.max(0,1-s*s)),0), q1=pl==='te'?kz:div(kz,mul(N,N));
+        return {r:div(sub(q0,q1),add(q0,q1)),q0:q0,q1:q1,kz:kz};
+      }
+      // vakum | N, d | vakum — koherent Airy (Fabry–Pérot) ile inkoherent (faz ortalamalı) çoklu yansıma karışımı
+      function slabResponse(N,s,lambda,d,pl,Lc){
+        const I=iface(N,s,pl), r=I.r, kz=I.kz, k0=2*Math.PI/lambda;
+        const bre=k0*kz.re*d, bim=k0*kz.im*d;
+        const e1=cexpi(C(bre,bim)), e2=cexpi(C(2*bre,2*bim));
+        const den=sub(C(1,0),mul(mul(r,r),e2));
+        const rc=div(mul(r,sub(C(1,0),e2)),den);
+        const sq=add(I.q0,I.q1), tc=div(mul(div(mul(C(4,0),mul(I.q0,I.q1)),mul(sq,sq)),e1),den);
+        const Rc=abs2(rc), Tc=abs2(tc);
+        const R1=abs2(r), a=Math.exp(-2*bim), di=Math.max(1e-300,1-R1*R1*a*a);
+        const Ri=R1+(1-R1)*(1-R1)*R1*a*a/di, Ti=(1-R1)*(1-R1)*a/di;
+        const opd=2*d*kz.re, w=isFinite(Lc)?Math.exp(-(opd/Lc)*(opd/Lc)):1;
+        const R=clamp(w*Rc+(1-w)*Ri,0,1), T=clamp(w*Tc+(1-w)*Ti,0,1);
+        return {R:R,T:T,A:clamp(1-R-T,0,1),R1:R1,kz:kz,w:w};
+      }
 
       function mat(){return mats[root.getElementById('material').value]}
       function bnd(){return bands[band]}
       function fmtLen(m){
+        if(!isFinite(m))return '∞';
         if(m>=1)return m.toFixed(m<10?2:1)+' m';
         if(m>=1e-2)return (m*100).toFixed(2)+' cm';
         if(m>=1e-3)return (m*1e3).toFixed(2)+' mm';
@@ -238,28 +291,12 @@
         if(x<4)return {label:'kalın / güçlü sönüm',text:'Alan numune içinde birkaç sönüm mesafesi ilerliyor; arka yüzeye yalnız küçük bir bölüm ulaşır.'};
         return {label:'çok kalın / pratikte opak',text:'Numune birçok sönüm mesafesi kalınlığında; arka yüzeye ulaşan alan ve güç çok küçüktür.'};
       }
-      function surfaceReflectance(m,b,angleDeg){
-        if(m.R && m.R[band]!==undefined){
-          if(band==='xray'){
-            const grazing=90-angleDeg;
-            if(grazing<2)return Math.max(m.R[band],.82*Math.pow(Math.max(0,(2-grazing)/2),2));
-          }
-          return m.R[band];
-        }
-        const n=Math.max(1.000001,m.n[band]||1.5),th=angleDeg*Math.PI/180;
-        const s2=Math.min(.999999,Math.sin(th)/n),c1=Math.cos(th),c2=Math.sqrt(1-s2*s2);
-        const rs=(c1-n*c2)/(c1+n*c2);
-        const rp=(n*c1-c2)/(n*c1+c2);
-        return Math.max(0,Math.min(.999,(rs*rs+rp*rp)/2));
-      }
-      function slabTransport(m,b,angleDeg,thickness,depth){
-        const R=surfaceReflectance(m,b,angleDeg);
-        const powerDecay=Math.exp(-2*thickness/Math.max(depth,1e-18));
-        const den=Math.max(1e-9,1-R*R*powerDecay*powerDecay);
-        const T=Math.max(0,Math.min(1,(1-R)*(1-R)*powerDecay/den));
-        const Rtot=Math.max(0,Math.min(1,R+((1-R)*(1-R)*R*powerDecay*powerDecay/den)));
-        const A=Math.max(0,Math.min(1,1-Rtot-T));
-        return {R:R,Rtot:Rtot,entry:1-R,T:T,A:A,powerDecay:powerDecay};
+      // Polarizasyonsuz (s ve p güç ortalaması) levha taşınımı
+      function slabTransport(N,b,angleDeg,thickness){
+        const sn=Math.sin(angleDeg*Math.PI/180);
+        const ts=slabResponse(N,sn,b.lambda,thickness,'te',b.Lc), tp=slabResponse(N,sn,b.lambda,thickness,'tm',b.Lc);
+        const R1=(ts.R1+tp.R1)/2, Rtot=(ts.R+tp.R)/2, T=(ts.T+tp.T)/2;
+        return {R:R1,Rtot:Rtot,entry:1-R1,T:T,A:clamp(1-Rtot-T,0,1),kz:ts.kz,coherence:ts.w,Rs:ts.R1,Rp:tp.R1};
       }
       function drawWaveAttenuated(x0,y0,x1,y1,amp0,period,color,alpha,attenuation,phaseOffset){
         const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
@@ -272,27 +309,43 @@
         }
         ctx.stroke();ctx.globalAlpha=1;
       }
-      function resizeOne(c,cc,h){
-        const r=c.getBoundingClientRect();c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0);
+      function resizeOne(c,cc){
+        const r=c.getBoundingClientRect(),W=Math.max(1,r.width),Hh=Math.max(1,r.height);
+        c.width=Math.max(1,Math.floor(W*dpr));c.height=Math.max(1,Math.floor(Hh*dpr));cc.setTransform(dpr,0,0,dpr,0,0);
+        return [W,Hh];
       }
-      function resize(){resizeOne(canvas,ctx,parseFloat(getComputedStyle(canvas).height));resizeOne(depthCanvas,dctx,120)}
+      function resize(){
+        dpr=Math.min(window.devicePixelRatio||1,2);
+        const a=resizeOne(canvas,ctx);cw=a[0];ch=a[1];
+        const d=resizeOne(depthCanvas,dctx);dw=d[0];dh=d[1];
+        if(rCache){drawScene(rCache);drawDepth(rCache);}
+      }
       function response(){
         const m=mat(),b=bnd(),angle=+root.getElementById('angle').value/10,field=+root.getElementById('field').value/100,thickness=Math.pow(10,+root.getElementById('thickness').value);
-        const depth=m.depth[band], depthMul=thickness/Math.max(depth,1e-18), ratio=b.lambda/m.a, photon=hEV*b.f,transport=slabTransport(m,b,angle,thickness,depth);
+        const pb=m.p[band], N=indexOf(pb,b.f), eps=epsOf(pb,b.f), transport=slabTransport(N,b,angle,thickness);
+        const kz=transport.kz, depth=kz.im>1e-15?b.lambda/(2*Math.PI*kz.im):Infinity; // yüzeye dik alan 1/e mesafesi
+        const depthMul=isFinite(depth)?thickness/depth:0, ratio=b.lambda/m.a, photon=hEV*b.f;
+        const theta2=Math.atan2(Math.sin(angle*Math.PI/180),Math.max(1e-6,kz.re)); // Snell: faz vektörünün yönü
+        const chi=sub(eps,C(1,0)), chiPhase=Math.atan2(chi.im,chi.re)*180/Math.PI; // P = ε₀χE → P’nin faz gecikmesi
+        const crit=(band==='xray'&&N.re<1)?Math.sqrt(2*(1-N.re))*180/Math.PI:null;
         const backFieldRatio=Math.exp(-depthMul),backPowerRatio=Math.exp(-2*depthMul);
-        let title,text,flow,mechanism,lag,formula;
-        if(band==='rf' && m.type==='metal'){
-          title='Baskın yanıt: kolektif yüzey akımı';text='İletim elektronları alanla sürüklenir. Çok sayıdaki elektronun koherent akımı yüzeye yakın bölgede yeniden alan üretir ve güçlü yansımaya neden olur.';flow='E alanı → serbest elektron sürüklenmesi → yüzey akımı → geri yayılan alan';mechanism='Drude';lag='≈ 90°';formula='J(ω) ≈ σ(ω)E(ω)\nE(z) ∝ e^(−z/δ)';
+        let title,text,flow,mechanism,formula;
+        const lag=chiPhase.toFixed(Math.abs(chiPhase)<1?2:1)+'°';
+        if((band==='rf'||band==='micro') && m.type==='metal'){
+          const dSkin=Math.sqrt(2/(2*Math.PI*b.f*mu0*m.sigma));
+          title='Baskın yanıt: kolektif yüzey akımı';text='İletim elektronları alanla sürüklenir (ωτ ≪ 1, J alanla aynı fazda). Çok sayıdaki elektronun koherent akımı yüzeye yakın bölgede yeniden alan üretir ve güçlü yansımaya neden olur; kayıp yalnız yüzey direnci R_s = 1/(σδ) kadardır (1 − R ≈ 4R_s/Z₀).';flow='E alanı → serbest elektron sürüklenmesi → yüzey akımı → geri yayılan alan';mechanism='Drude';formula='J(ω) ≈ σE(ω)\nE(z) ∝ e^(−z/δ),  δ = √(2/ωμ₀σ) = '+fmtLen(dSkin);
         }else if(band==='rf' && m.type==='polar'){
-          title='Baskın yanıt: dipol polarizasyonu + hacim içinde yayılım';text='Düşük iletkenlikli suda 100 MHz alan yüzeyde tamamen durmaz. Hava–su empedans farkı nedeniyle önemli bir bölüm geri yansır; içeri giren bölüm ise su moleküllerini alanla yönlendirerek, mikrodalgaya göre çok daha düşük kayıpla hacim içinde ilerleyebilir. Tuzluluk/iletkenlik artarsa sönüm çok güçlenir.';flow='hava → kısmi Fresnel yansıması → suya giren alan → dipollerin alanı takip etmesi → yavaş sönümlenme → arka yüzeyden kısmi çıkış';mechanism='dielektrik / Debye';lag='küçük';formula='P(ω)=ε₀χ(ω)E(ω)\nE(z)≈E₀e^(−z/δ)';
+          title='Baskın yanıt: dipol polarizasyonu + hacim içinde yayılım';text='Düşük iletkenlikli suda 100 MHz alan yüzeyde tamamen durmaz. Hava–su empedans farkı nedeniyle önemli bir bölüm geri yansır; içeri giren bölüm ise su moleküllerini alanla yönlendirerek, mikrodalgaya göre çok daha düşük kayıpla hacim içinde ilerleyebilir. Tuzluluk/iletkenlik artarsa sönüm çok güçlenir.';flow='hava → kısmi Fresnel yansıması → suya giren alan → dipollerin alanı takip etmesi → yavaş sönümlenme → arka yüzeyden kısmi çıkış';mechanism='dielektrik / Debye';formula='P(ω)=ε₀χ(ω)E(ω)\nE(z)≈E₀e^(−z/δ)';
         }else if(band==='micro' && m.type==='polar'){
-          title='Baskın yanıt: dipol relaksasyonu';text='Polar moleküller alan yönünü takip etmeye çalışır. Moleküler dönme alanın gerisinde kaldığı için enerji iç serbestlik derecelerine ve ısıya aktarılır.';flow='E alanı → moleküler dipol dönmesi → faz gecikmesi → dielektrik kayıp / ısı';mechanism='Debye';lag='büyük';formula='P(ω)=ε₀χ(ω)E(ω)\nIm[χ] → kayıp';
+          title='Baskın yanıt: dipol relaksasyonu';text='Polar moleküller alan yönünü takip etmeye çalışır. Moleküler dönme alanın gerisinde kaldığı için enerji iç serbestlik derecelerine ve ısıya aktarılır.';flow='E alanı → moleküler dipol dönmesi → faz gecikmesi → dielektrik kayıp / ısı';mechanism='Debye';formula='P(ω)=ε₀χ(ω)E(ω)\nIm[χ] → kayıp';
+        }else if(band==='visible'&&m.type==='metal'){
+          title='Baskın yanıt: serbest elektron plazması (Drude) + bant arası geçişler';text='Optik frekans plazma frekansının altında kaldığı için ε′ < 0 olur; alan metale yalnız birkaç on nm sızar ve çoğu geri yansır. Bakırda ~2 eV üzerindeki d-bandı geçişleri mavi-yeşili kısmen soğurur (bakır rengi); alüminyumda yanıt neredeyse saf Drude’dur.';flow='Optik E → serbest elektron gazının kolektif salınımı (ε′ < 0) → güçlü geri alan + bant arası soğurma';mechanism='Drude + bant arası';formula='ε(ω) ≈ 1 − ωₚ²/(ω² + iγω) + ε_bant\nE(z) ∝ e^(−z/δ),  δ = λ/2πκ';
         }else if(band==='visible'){
-          title='Baskın yanıt: bağlı elektron polarizasyonu';text='Elektron bulutu çekirdeğe göre çok küçük miktarda salınır. Oluşan dipoller ileri ve geri yönde koherent alan üretir; kırılma ve yansıma böyle ortaya çıkar.';flow='Optik E → elektron bulutu yer değiştirmesi → indüklenmiş dipol → koherent yeniden yayım';mechanism='Lorentz';lag=m.type==='metal'?'yüksek':'küçük';formula='p(ω)=α(ω)E(ω)\nP=Np';
+          title='Baskın yanıt: bağlı elektron polarizasyonu';text='Elektron bulutu çekirdeğe göre çok küçük miktarda salınır. Oluşan dipoller ileri ve geri yönde koherent alan üretir; kırılma ve yansıma böyle ortaya çıkar.';flow='Optik E → elektron bulutu yer değiştirmesi → indüklenmiş dipol → koherent yeniden yayım';mechanism='Lorentz';formula='p(ω)=α(ω)E(ω)\nP=Np';
         }else if(band==='xray'){
-          title=m.crystal?'Baskın yanıt: atomik saçılma + kristal girişimi':'Baskın yanıt: atomik saçılma + soğurma';text=m.crystal?'X-ışını elektron yoğunluğundan saçılır. Periyodik atom düzlemleri arasındaki yol farkı uygun olduğunda saçılan alanlar yapıcı girişim yapar.':'Uzun menzilli kristal düzen olmadığı için keskin Bragg tepeleri oluşmaz; atomik saçılma ve soğurma daha dağınık bir desen verir.';flow='X-fotonu → elektron yoğunluğu → koherent saçılma / fotoelektrik soğurma'+(m.crystal?' → Bragg girişimi':'');mechanism='Saçılma';lag='—';formula=m.crystal?'2d sinθ = nλ\nI ∝ |Σ fⱼe^(iq·rⱼ)|²':'I(q) ∝ |Σ fⱼe^(iq·rⱼ)|²';
+          title=m.crystal?'Baskın yanıt: atomik saçılma + kristal girişimi':'Baskın yanıt: atomik saçılma + soğurma';text=(m.crystal?'X-ışını elektron yoğunluğundan saçılır. Periyodik atom düzlemleri arasındaki yol farkı uygun olduğunda saçılan alanlar yapıcı girişim yapar.':'Uzun menzilli kristal düzen olmadığı için keskin Bragg tepeleri oluşmaz; atomik saçılma ve soğurma daha dağınık bir desen verir.')+' Frekans tüm atomik rezonansların üstünde olduğundan elektronlar alana karşı fazda salınır (χ ≈ −2δ): n = 1 − δ < 1, bu yüzden θc ≈ √(2δ) altındaki grazing açıda toplam dış yansıma olur.';flow='X-fotonu → elektron yoğunluğu → koherent saçılma / fotoelektrik soğurma'+(m.crystal?' → Bragg girişimi':'');mechanism='Saçılma';formula=m.crystal?'2d sinθ = nλ\nI ∝ |Σ fⱼe^(iq·rⱼ)|²':'I(q) ∝ |Σ fⱼe^(iq·rⱼ)|²';
         }else{
-          title='Baskın yanıt: polarizasyon';text='Bağlı yükler veya zayıf serbest taşıyıcılar elektromanyetik alana kolektif cevap verir. Faz gecikmesi arttıkça soğurma da artar.';flow='E alanı → polarizasyon / taşıyıcı cevabı → yeniden yayılan alan + iç kayıp';mechanism=m.type==='semiconductor'?'taşıyıcı + Lorentz':'dielektrik';lag='küçük';formula='P(ω)=ε₀χ(ω)E(ω)';
+          title='Baskın yanıt: polarizasyon';text='Bağlı yükler veya zayıf serbest taşıyıcılar elektromanyetik alana kolektif cevap verir. Faz gecikmesi arttıkça soğurma da artar.';flow='E alanı → polarizasyon / taşıyıcı cevabı → yeniden yayılan alan + iç kayıp';mechanism=m.type==='semiconductor'?'taşıyıcı + Lorentz':'dielektrik';formula='P(ω)=ε₀χ(ω)E(ω)';
         }
         let bragg='—',braggAngle=null,braggMatch=false;
         if(band==='xray'&&m.crystal&&m.d111){
@@ -300,14 +353,14 @@
           if(s<=1){
             braggAngle=Math.asin(s)*180/Math.PI;
             const grazing=90-angle;
-            braggMatch=Math.abs(grazing-braggAngle)<2;
-            bragg=braggMatch?'uyumlu · θᴮ ≈ '+braggAngle.toFixed(1)+'°':'θᴮ ≈ '+braggAngle.toFixed(1)+'°';
+            braggMatch=Math.abs(grazing-braggAngle)<1;
+            bragg=braggMatch?'yakın (±1°) · θᴮ ≈ '+braggAngle.toFixed(2)+'°':'θᴮ ≈ '+braggAngle.toFixed(2)+'° (grazing)';
           }
         }
-        return {m:m,b:b,angle:angle,field:field,thickness:thickness,depthMul:depthMul,depth:depth,ratio:ratio,photon:photon,transport:transport,backFieldRatio:backFieldRatio,backPowerRatio:backPowerRatio,title:title,text:text,flow:flow,mechanism:mechanism,lag:lag,formula:formula,bragg:bragg,braggAngle:braggAngle,braggMatch:braggMatch};
+        return {m:m,b:b,N:N,theta2:theta2,crit:crit,angle:angle,field:field,thickness:thickness,depthMul:depthMul,depth:depth,ratio:ratio,photon:photon,transport:transport,backFieldRatio:backFieldRatio,backPowerRatio:backPowerRatio,title:title,text:text,flow:flow,mechanism:mechanism,lag:lag,formula:formula,bragg:bragg,braggAngle:braggAngle,braggMatch:braggMatch};
       }
       function updateUI(r){
-        root.getElementById('angleOut').value=r.angle.toFixed(1)+'°';
+        root.getElementById('angleOut').value=r.angle.toFixed(1)+'° · grazing '+(90-r.angle).toFixed(1)+'°';
         root.getElementById('fieldOut').value=r.field.toFixed(2)+'×';
         root.getElementById('thicknessOut').value=fmtLen(r.thickness);
         root.getElementById('speedOut').value=(+root.getElementById('speed').value/10).toFixed(1)+'×';
@@ -319,12 +372,13 @@
         root.getElementById('lambdaVal').textContent=fmtLen(r.b.lambda);
         root.getElementById('spacingVal').textContent=fmtLen(r.m.a);
         root.getElementById('ratioVal').textContent=r.ratio>1e4?r.ratio.toExponential(2):r.ratio.toFixed(2);
-        root.getElementById('depthVal').textContent=fmtLen(r.depth);
+        root.getElementById('depthVal').textContent=isFinite(r.depth)?fmtLen(r.depth):'∞';
         root.getElementById('photonVal').textContent=fmtEnergy(r.photon);
-        root.getElementById('reflectVal').textContent=(100*r.transport.Rtot).toFixed(1)+'%';
-        root.getElementById('enterVal').textContent=(100*r.transport.entry).toFixed(1)+'%';
-        root.getElementById('absorbVal').textContent=(100*r.transport.A).toFixed(1)+'%';
-        root.getElementById('transmitVal').textContent=(100*r.transport.T).toFixed(1)+'%';
+        const pc=function(v){if(!(v>1e-15))return '≈ 0';if(v<1e-3)return (100*v).toExponential(2)+'%';if(v>=.999)return (100*v).toPrecision(5)+'%';return (100*v).toFixed(1)+'%';}
+        root.getElementById('reflectVal').textContent=pc(r.transport.Rtot)+(r.crit!==null&&90-r.angle<r.crit?' · TER':'');
+        root.getElementById('enterVal').textContent=pc(r.transport.entry);
+        root.getElementById('absorbVal').textContent=pc(r.transport.A);
+        root.getElementById('transmitVal').textContent=pc(r.transport.T);
         root.getElementById('depthRatioVal').textContent=r.depthMul<.01?r.depthMul.toExponential(2):r.depthMul.toFixed(r.depthMul<10?2:1);
         root.getElementById('backFieldVal').textContent=(100*r.backFieldRatio).toFixed(r.backFieldRatio>.01?1:3)+'%';
         root.getElementById('backPowerVal').textContent=(100*r.backPowerRatio).toFixed(r.backPowerRatio>.01?1:3)+'%';
@@ -447,8 +501,7 @@
         ctx.fillStyle='rgba(109,132,165,.14)';ctx.fillRect(front,0,materialW,h);
         ctx.strokeStyle='rgba(220,232,248,.52)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(front,0);ctx.lineTo(front,h);ctx.moveTo(back,0);ctx.lineTo(back,h);ctx.stroke();
 
-        const theta=r.angle*Math.PI/180,n=Math.max(1.0001,r.m.n[band]||1.5);
-        const theta2=Math.asin(Math.min(.999,Math.sin(theta)/n));
+        const theta=r.angle*Math.PI/180,theta2=Math.min(r.theta2,1.25);
         const hitY=h*.48,ray=Math.min(210,front-30),startX=front-Math.cos(theta)*ray,startY=hitY+Math.sin(theta)*ray;
         const exitY=hitY-Math.tan(theta2)*materialW;
         const outLen=Math.min(w-back-16,180),outX=back+outLen,outY=exitY-Math.tan(theta)*outLen;
@@ -489,6 +542,19 @@
           }
         }
         drawCancellationSummary(front,back,h,theta2);
+        if(band==='xray'&&r.m.crystal&&r.braggAngle!==null&&root.getElementById('showPlanes').checked){
+          // (111) düzlemleri yüzeye paralel (şematik aralık); Bragg yansıması aynamsı yönde çıkar
+          ctx.strokeStyle='rgba(196,174,255,.22)';ctx.lineWidth=1;
+          for(let x=front+9;x<back-4;x+=9){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();}
+          if(r.braggMatch){
+            const L=Math.min(front-20,190);
+            ctx.strokeStyle='rgba(196,174,255,.9)';ctx.lineWidth=2.6;ctx.setLineDash([7,5]);
+            ctx.beginPath();ctx.moveTo(front,hitY);ctx.lineTo(front-Math.cos(theta)*L,hitY-Math.sin(theta)*L);ctx.stroke();ctx.setLineDash([]);
+            ctx.fillStyle='rgba(225,212,255,.95)';ctx.font='12px system-ui';ctx.fillText('Bragg (111) yansıması: 2d sinθ = λ',Math.max(10,front-240),Math.max(60,hitY-Math.sin(theta)*L-8));
+          }else{
+            ctx.fillStyle='rgba(225,212,255,.7)';ctx.font='11px system-ui';ctx.fillText('(111) düzlemleri · Bragg için grazing ≈ '+r.braggAngle.toFixed(2)+'°',front+12,top+14);
+          }
+        }
         if(root.getElementById('showAbsorption').checked){
           const absorptionStrength=Math.max(.03,r.transport.A);
           for(let i=0;i<12;i++){
@@ -530,7 +596,7 @@
         ctx.fillStyle='rgba(109,132,165,.12)';ctx.fillRect(front,0,materialW,h);
         ctx.strokeStyle='rgba(220,232,248,.52)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(front,0);ctx.lineTo(front,h);ctx.moveTo(back,0);ctx.lineTo(back,h);ctx.stroke();
 
-        const theta=r.angle*Math.PI/180,n=Math.max(1.0001,r.m.n[band]||1.5),theta2=Math.asin(Math.min(.999,Math.sin(theta)/n));
+        const theta=r.angle*Math.PI/180,theta2=Math.min(r.theta2,1.25);
         const hitY=h*.46,ray=Math.min(190,front-25),startX=front-Math.cos(theta)*ray,startY=hitY+Math.sin(theta)*ray;
         const exitY=hitY-Math.tan(theta2)*materialW,outLen=Math.min(w-back-15,160),outX=back+outLen,outY=exitY-Math.tan(theta)*outLen;
         drawFieldBundle(r,w,h,front,back,hitY,ray,outLen,theta,theta2,{
@@ -600,11 +666,11 @@
         ctx.fillStyle='rgba(224,235,249,.58)';ctx.fillText('numune: '+fmtLen(r.thickness)+' · log görsel ölçek',front+12,h-14);
       }
       function drawScene(r){
-        const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071427';ctx.fillRect(0,0,w,h);
+        const w=cw,h=ch;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071427';ctx.fillRect(0,0,w,h);
         if(scale==='micro')drawMicro(r,w,h);else drawNano(r,w,h);
       }
       function drawDepth(r){
-        const rect=depthCanvas.getBoundingClientRect(),w=rect.width,h=rect.height;dctx.clearRect(0,0,w,h);dctx.fillStyle='#fbfcfe';dctx.fillRect(0,0,w,h);
+        const w=dw,h=dh;dctx.clearRect(0,0,w,h);dctx.fillStyle='#fbfcfe';dctx.fillRect(0,0,w,h);
         const left=50,right=20,top=12,bottom=27,plotW=w-left-right,plotH=h-top-bottom;
         dctx.strokeStyle='#cfd9e7';dctx.beginPath();dctx.moveTo(left,top);dctx.lineTo(left,h-bottom);dctx.lineTo(w-right,h-bottom);dctx.stroke();
         dctx.fillStyle='#61728a';dctx.font='11px system-ui';
@@ -623,14 +689,19 @@
           const frac=i/plotW,z=frac*r.thickness,I=r.transport.entry*Math.exp(-2*z/Math.max(r.depth,1e-18));
           const y=top+(1-Math.min(1,I))*plotH,x=left+i;if(i===0)dctx.moveTo(x,y);else dctx.lineTo(x,y);
         }dctx.stroke();
+        const narrow=w<620;
         dctx.fillStyle='#6d4bd1';dctx.fillText('malzeme içi alan |E|',left+7,20);dctx.fillStyle='#b56b29';dctx.fillText('içeride kalan güç',left+125,20);
-        dctx.fillStyle='#4f6178';dctx.fillText('d = '+fmtLen(r.thickness)+' · δ ≈ '+fmtLen(r.depth)+' · d/δ = '+(r.depthMul<.01?r.depthMul.toExponential(2):r.depthMul.toFixed(2)),Math.max(left+10,w-330),20);
-        dctx.fillText('arka yüzey: |E| ≈ '+(100*r.backFieldRatio).toFixed(1)+'% · güç ≈ '+(100*r.backPowerRatio).toFixed(1)+'%',Math.max(left+10,w-285),h-7);
+        dctx.fillStyle='#4f6178';dctx.fillText('d = '+fmtLen(r.thickness)+' · δ ≈ '+fmtLen(r.depth)+' · d/δ = '+(r.depthMul<.01?r.depthMul.toExponential(2):r.depthMul.toFixed(2)),narrow?left+7:Math.max(left+10,w-330),narrow?36:20);
+        if(!narrow)dctx.fillText('arka yüzey: |E| ≈ '+(100*r.backFieldRatio).toFixed(1)+'% · güç ≈ '+(100*r.backPowerRatio).toFixed(1)+'%',Math.max(left+10,w-285),h-7);
       }
       function frame(ts){
+        raf=0;
         if(!last)last=ts;const speed=+root.getElementById('speed').value/10;if(running)time+=Math.min(.05,(ts-last)/1000)*speed;last=ts;
-        const r=response();updateUI(r);drawScene(r);drawDepth(r);requestAnimationFrame(frame);
+        if(dirty||!rCache){rCache=response();updateUI(rCache);drawDepth(rCache);dirty=false;}
+        drawScene(rCache);schedule();
       }
+      function schedule(){if(!raf&&!root.hidden&&onScreen&&(running||dirty))raf=requestAnimationFrame(frame);}
+      function invalidate(){dirty=true;schedule();}
       function setBand(v,keepThickness){
         band=v;root.querySelectorAll('[data-band]').forEach(function(b){b.classList.toggle('active',b.dataset.band===band)});
         if(!keepThickness){
@@ -640,16 +711,23 @@
       }
       function setScale(v){scale=v;root.querySelectorAll('[data-scale]').forEach(function(b){b.classList.toggle('active',b.dataset.scale===scale)});}
 
-      root.querySelectorAll('[data-band]').forEach(function(btn){btn.addEventListener('click',function(){setBand(btn.dataset.band,false)})});
-      root.getElementById('singleSourceBtn').addEventListener('click',function(){sourceMode='single';});
-      root.getElementById('farSourceBtn').addEventListener('click',function(){sourceMode='beam';});
-      root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;this.textContent=running?'Duraklat':'Devam et'});
+      root.querySelectorAll('[data-band]').forEach(function(btn){btn.addEventListener('click',function(){setBand(btn.dataset.band,false);invalidate();})});
+      root.getElementById('singleSourceBtn').addEventListener('click',function(){sourceMode='single';invalidate();});
+      root.getElementById('farSourceBtn').addEventListener('click',function(){sourceMode='beam';invalidate();});
+      root.getElementById('pauseBtn').addEventListener('click',function(){running=!running;this.textContent=running?'Duraklat':'Devam et';last=0;invalidate();});
+      ['material','angle','field','thickness','speed','beamCount','showField','showElectrons','showSecondary','showPlanes','showAbsorption'].forEach(function(id){
+        const el=root.getElementById(id);el.addEventListener('input',invalidate);el.addEventListener('change',invalidate);
+      });
       root.getElementById('resetBtn').addEventListener('click',function(){
         root.getElementById('material').value='copper';root.getElementById('angle').value=350;root.getElementById('field').value=100;root.getElementById('thickness').value=-1;root.getElementById('speed').value=10;root.getElementById('beamCount').value=5;sourceMode='beam';
         root.getElementById('showField').checked=true;root.getElementById('showElectrons').checked=true;root.getElementById('showSecondary').checked=true;root.getElementById('showPlanes').checked=true;root.getElementById('showAbsorption').checked=true;setBand('rf',true);scale='micro';time=0;
+        running=true;root.getElementById('pauseBtn').textContent='Duraklat';invalidate();
       });
+      root.addEventListener('visibilitychange',function(){if(root.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else schedule();});
+      if('IntersectionObserver' in window){new IntersectionObserver(function(es){onScreen=es[es.length-1].isIntersecting;if(onScreen){last=0;schedule();}}).observe(canvas);}
+      if('ResizeObserver' in window){new ResizeObserver(function(){resize();}).observe(canvas);}
       window.addEventListener('resize',resize);
-      resize();requestAnimationFrame(frame);
+      resize();schedule();
     })();
   </script>
 </body>
