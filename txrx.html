@@ -50,6 +50,7 @@
     .compare{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.info{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.info h3{font-size:.9rem;margin:0 0 7px}.info p{font-size:.8rem;color:#586b82;margin:0}.info ul{padding-left:18px;margin:8px 0 0;color:#586b82;font-size:.78rem}
     .note{margin-top:16px;padding:13px 15px;border-left:4px solid #d18c31;background:#fff8e8;border-radius:0 12px 12px 0;color:#71490f;font-size:.82rem}
     @media(max-width:1030px){.intro,.layout{grid-template-columns:1fr}.preset-row{grid-template-columns:1fr 1fr}.panel{order:-1}.metrics{grid-template-columns:1fr 1fr}.chain{grid-template-columns:1fr 1fr}}
+    @media(pointer:coarse){.view-actions button,.angle-presets button{min-height:44px;min-width:44px;padding:8px 12px;font-size:.8rem}.switch{min-height:44px}.switch input,.dual-row input{width:22px;height:22px}.control input[type=range]{height:32px}select{min-height:44px}}
     @media(max-width:620px){.topbar-inner{align-items:flex-start;flex-direction:column;gap:5px}main{padding:18px 12px 40px}.preset-row{grid-template-columns:1fr}.canvas-wrap canvas{height:470px}.metrics,.chain,.compare{grid-template-columns:1fr}.legend{left:12px;right:12px;top:12px}.visual-head{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
@@ -89,7 +90,7 @@
   <div class="layout">
     <section class="card visual-card">
       <div class="visual-head">
-        <div><strong id="sceneTitle">2.45 GHz · Patch TX → Patch RX</strong><p>Fare/parmakla döndür, tekerlek ile yakınlaştır. Anten lobları açıya bağlı kazanç modelinden çizilir.</p></div>
+        <div><strong id="sceneTitle">2.45 GHz · Patch TX → Patch RX</strong><p>Fare/tek parmakla döndür; tekerlek veya iki parmak (pinch) ile yakınlaştır. Anten lobları açıya bağlı kazanç modelinden çizilir.</p></div>
         <div class="view-actions"><button id="viewIso" type="button">İzometrik</button><button id="viewTop" type="button">Üstten</button><button id="viewSide" type="button">Yandan</button><button id="zoomOut" type="button">−</button><button id="zoomReset" type="button">1:1</button><button id="zoomIn" type="button">+</button></div>
       </div>
       <div class="canvas-wrap">
@@ -124,7 +125,7 @@
 
       <div class="group">
         <h3>TX · verici anten</h3>
-        <div class="control"><label for="txType">Anten tipi</label><select id="txType"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Çubuk / dipol (omni)</option></select></div>
+        <div class="control"><label for="txType">Anten tipi</label><select id="txType"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Yarım-dalga dipol (omni)</option><option value="short">Kısa dipol (ℓ≪λ)</option><option value="monopole">Çubuk · λ/4 monopol + zemin</option></select></div>
         <div class="control"><label>TX güç <output id="txPowerOut">20 dBm · 100 mW</output></label><input id="txPower" type="range" min="-10" max="30" step="1" value="20"></div>
         <div class="control"><label>Azimut <output id="txAzOut">0°</output></label><input id="txAz" type="range" min="-180" max="180" step="1" value="0"></div>
         <div class="control"><label>Elevasyon <output id="txElOut">0°</output></label><input id="txEl" type="range" min="-90" max="90" step="1" value="0"></div>
@@ -133,7 +134,7 @@
 
       <div class="group secondary off" id="tx2Group">
         <div class="dual-row"><label for="tx2Enabled">TX2 · ikinci verici</label><input id="tx2Enabled" type="checkbox"></div>
-        <div class="control"><label for="tx2Type">Anten tipi</label><select id="tx2Type"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Çubuk / dipol (omni)</option></select></div>
+        <div class="control"><label for="tx2Type">Anten tipi</label><select id="tx2Type"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Yarım-dalga dipol (omni)</option><option value="short">Kısa dipol (ℓ≪λ)</option><option value="monopole">Çubuk · λ/4 monopol + zemin</option></select></div>
         <div class="control"><label>TX2 güç <output id="tx2PowerOut">20 dBm · 100 mW</output></label><input id="tx2Power" type="range" min="-10" max="30" step="1" value="20"></div>
         <div class="control"><label>TX1'e yatay ayrım <output id="tx2SepOut">50 cm</output></label><input id="tx2Sep" type="range" min="0" max="300" step="1" value="50"></div>
         <div class="control"><label>Başlangıç fazı <output id="tx2PhaseOut">0°</output></label><input id="tx2Phase" type="range" min="0" max="360" step="1" value="0"></div>
@@ -146,7 +147,7 @@
 
       <div class="group">
         <h3>RX · alıcı anten</h3>
-        <div class="control"><label for="rxType">Anten tipi</label><select id="rxType"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Çubuk / dipol (omni)</option></select></div>
+        <div class="control"><label for="rxType">Anten tipi</label><select id="rxType"><option value="patch">Patch</option><option value="directional">Yönlü</option><option value="omni">Yarım-dalga dipol (omni)</option><option value="short">Kısa dipol (ℓ≪λ)</option><option value="monopole">Çubuk · λ/4 monopol + zemin</option></select></div>
         <div class="control"><label>Azimut <output id="rxAzOut">180°</output></label><input id="rxAz" type="range" min="-180" max="180" step="1" value="180"></div>
         <div class="control"><label>Elevasyon <output id="rxElOut">0°</output></label><input id="rxEl" type="range" min="-90" max="90" step="1" value="0"></div>
         <div class="control"><label>Polarizasyon farkı <output id="polOut">0°</output></label><input id="polMismatch" type="range" min="0" max="90" step="1" value="0"></div>
@@ -155,7 +156,7 @@
 
       <div class="group">
         <h3>Ortam / analiz</h3>
-        <div class="control"><label>Mesafe <output id="distanceOut">20.0 m</output></label><input id="distance" type="range" min="0" max="1000" step="1" value="565"></div>
+        <div class="control"><label>Mesafe <output id="distanceOut">10.0 m</output></label><input id="distance" type="range" min="0" max="1000" step="1" value="565"></div>
         <div class="control"><label>RX yükseklik farkı <output id="heightOut">0.0 m</output></label><input id="height" type="range" min="-10" max="10" step=".1" value="0"></div>
         <div class="control"><label>Bant genişliği <output id="bwOut">20 MHz</output></label><input id="bandwidth" type="range" min="0" max="4" step="1" value="2"></div>
         <div class="control"><label>Noise figure <output id="nfOut">5.0 dB</output></label><input id="noiseFigure" type="range" min="0" max="12" step=".5" value="5"></div>
@@ -174,38 +175,43 @@
   <section class="chain">
     <article class="step"><b>1</b><h3>RF kaynak</h3><p>Osilatör ve güç yükselteci anten besleme noktasına zamana göre değişen gerilim/akım verir.</p><div class="formula">P_TX → V(t), I(t)</div></article>
     <article class="step"><b>2</b><h3>TX anten</h3><p>İvmelenen yükler EM alan oluşturur. Anten geometrisi toplam gücü değil, gücün açısal dağılımını belirler.</p><div class="formula">EIRP(θ,φ)=P_TX G_TX(θ,φ)</div></article>
-    <article class="step"><b>3</b><h3>Uzayda yayılım</h3><p>Far-field’de enerji küresel alan üzerine yayılır; güç yoğunluğu yaklaşık 1/R² ile azalır.</p><div class="formula">S=P_TX G_TX/(4πR²)</div></article>
-    <article class="step"><b>4</b><h3>RX analiz</h3><p>RX anteni etkin açıklığı kadar gücü toplar; yönelim ve polarizasyon uyumsuzluğu alınan gücü azaltır.</p><div class="formula">P_RX=S A_e · cos²ψ</div></article>
+    <article class="step"><b>3</b><h3>Uzayda yayılım</h3><p>Far-field’de enerji küresel alan üzerine yayılır; güç yoğunluğu yaklaşık 1/R² ile azalır.</p><div class="formula">S=P_TX G_TX/(4πR²)</div><div class="formula">FSPL=20log₁₀(4πR/λ) = 20log₁₀d[km]+20log₁₀f[MHz]+32.45 dB</div></article>
+    <article class="step"><b>4</b><h3>RX analiz</h3><p>RX anteni etkin açıklığı kadar gücü toplar; yönelim ve polarizasyon uyumsuzluğu alınan gücü azaltır.</p><div class="formula">P_RX=S A_e · cos²ψ,  A_e=G_RXλ²/4π</div><div class="formula">P_RX[dBm]=P_TX+G_TX+G_RX−FSPL+10log₁₀cos²ψ<br>N=−174 dBm/Hz+10log₁₀B+NF,  SNR=P_RX−N</div></article>
   </section>
 
   <section class="compare">
-    <article class="info"><h3>Çubuk / dipol (omni)</h3><p>“Yönsüz” yalnız azimut düzleminde geçerlidir. İdeal yarım-dalga dipolün 3B deseni donut biçimindedir; çubuk ekseninde null oluşur.</p><ul><li>Model: 2.15 dBi tepe kazanç</li><li>Azimutta 360° simetri</li><li>Elevasyon HPBW ≈ 78°</li><li>Fiziksel uzunluk ≈ 0.5λ</li></ul></article>
-    <article class="info"><h3>Patch anten değişince ne değişiyor?</h3><p>Tek patch tipik olarak broadside, orta kazançlı ve görece geniş huzmelidir.</p><ul><li>Model: 8 dBi tepe kazanç</li><li>HPBW ≈ 70°</li><li>Boyut ölçeği ≈ 0.5λ</li><li>Daha geniş hizalama toleransı</li></ul></article>
-    <article class="info"><h3>Yönlü anten değişince ne değişiyor?</h3><p>Daha büyük elektriksel açıklık daha dar ana lob ve daha yüksek tepe kazanç üretir.</p><ul><li>Model: 14 dBi tepe kazanç</li><li>HPBW ≈ 32°</li><li>Boyut ölçeği ≈ 2.0λ</li><li>Hizalama hatasına daha hassas</li></ul></article>
+    <article class="info"><h3>Çubuk / dipol (omni)</h3><p>“Yönsüz” yalnız azimut düzleminde geçerlidir. İdeal dipolün 3B deseni donut biçimindedir; çubuk ekseninde null oluşur.</p><ul><li>Yarım-dalga dipol: F(θ)=cos(π/2·cosθ)/sinθ, D=1.64 → 2.15 dBi, HPBW ≈ 78°, uzunluk ≈ 0.5λ</li><li>Kısa dipol (ℓ≪λ): F(θ)=sinθ, D=1.5 → 1.76 dBi, HPBW 90°</li><li>λ/4 monopol + ideal sonsuz zemin: görüntü teorisiyle üst yarı uzayda dipol deseni; güç yalnız yarım uzaya gittiği için D=3.28 → 5.16 dBi (+3 dB), zemin altında alan yok</li><li>Azimutta 360° simetri</li></ul></article>
+    <article class="info"><h3>Patch anten değişince ne değişiyor?</h3><p>Tek patch tipik olarak broadside, orta kazançlı ve görece geniş huzmelidir.</p><ul><li>Model: 8 dBi tepe kazanç</li><li>HPBW ≈ 70°, ön/arka oranı 18 dB</li><li>Desen integralinden D ≈ 9.3 dBi → 8 dBi kazanç ≈ %75 ışınım verimi varsayar (G=η·D)</li><li>Boyut ölçeği ≈ 0.5λ</li><li>Daha geniş hizalama toleransı</li></ul></article>
+    <article class="info"><h3>Yönlü anten değişince ne değişiyor?</h3><p>Daha büyük elektriksel açıklık daha dar ana lob ve daha yüksek tepe kazanç üretir.</p><ul><li>Model: 14 dBi tepe kazanç</li><li>HPBW ≈ 32°, ön/arka oranı 22 dB</li><li>Desen integralinden D ≈ 15.2 dBi → 14 dBi kazanç ≈ %76 verim varsayar</li><li>Boyut ölçeği ≈ 2.0λ</li><li>Hizalama hatasına daha hassas</li></ul></article>
   </section>
 
   <div class="note"><strong>Dalga yönü nasıl okunmalı?</strong> Uzak alanda bir antenin faz cepheleri kaynağın etrafında yaklaşık küresel yayılır. Antenin “yönlü” olması cepheyi bir tüpe çevirmekten çok, farklı açılardaki <strong>alan genliğini</strong> değiştirir. Bu nedenle 3B sahnede cephe kabukları TX merkezlidir; patch/yönlü/dipol pattern'i hangi bölgelerin güçlü görüneceğini belirler. Kesikli TX→RX çizgisi yalnız alıcının örneklediği doğrultudur.</div>
   <div class="note"><strong>İkinci TX eklenince:</strong> Aynı frekansta faz kilitli iki vericinin güçleri doğrudan toplanmaz; önce kompleks alanlar toplanır. RX'teki yol farkı ΔR bir faz farkı <strong>2πΔR/λ</strong> oluşturur. Başlangıç fazıyla birlikte alanlar aynı fazdaysa yapıcı, π kadar ters fazdaysa yıkıcı girişim oluşur. Kaynaklar bağımsızsa göreli faz zamanla kayar ve uzun zaman ortalamasında sabit girişim saçakları yerine yaklaşık güç toplamı görülür.</div>
   <div class="note"><strong>Güç değişince:</strong> Lineer bir antende besleme gücü değiştiğinde normalize edilmiş 3B lobun <strong>şekli değişmez</strong>. Uzak alandaki elektrik alan genliği yaklaşık <strong>E ∝ √P<sub>TX</sub></strong>, güç yoğunluğu ise <strong>S ∝ P<sub>TX</sub></strong> değişir. Bu nedenle sahnede lob geometrisi sabit kalır; alan göstergesi ve dalga cephelerinin parlaklığı değişir.</div>
   <div class="note"><strong>Frekans değişince:</strong> Bu simülasyon aynı anten tipinin <strong>λ ile ölçeklenmiş ideal ailesini</strong> kullanır. Bu nedenle normalize edilmiş kazanç deseni ve tepe dBi sabit tutulurken fiziksel anten boyutu λ ile, dalga cephesi aralığı doğrudan λ ile değişir. 3B anten sembolünün boyutu tüm frekanslarda görülebilmesi için sıkıştırılmış görsel ölçek kullanır; alttaki fiziksel boyut değeri gerçek λ oranıyla hesaplanır. Sabit fiziksel bir gerçek anteni frekanstan uzaklaştırmak ayrıca empedans, S11, verim ve desen değişimi gerektirir; bu ayrı bir detuning modelidir.</div>
-  <div class="note"><strong>Model sınırı:</strong> Simülasyon serbest uzay, tek-yol ve far-field Friis modelidir. Anten desenleri gerçek bir üretici datasheet’i değil; yarım-dalga dipol/çubuk, patch ve dar-huzmeli yönlü anten fiziğini karşılaştırmak için normalize edilmiş öğretici 3B modellerdir. Dalga cepheleri fiziksel λ aralığına göre yerleştirilir; sahne çok fazla dalga boyu içerdiğinde performans için yaklaşık 48 faz kabuğuna kadar her N’inci λ çizilir ve N ekranda belirtilir. Alan parlaklığı geniş güç aralığını görünür tutmak için log-sıkıştırılmıştır; fiziksel alan hesabı E∝√P olarak yapılır. Yakın alan, çoklu yol, zemin yansıması, empedans/S11 ve gerçek anten verimi bu sürümde ayrı modellenmez.</div>
+  <div class="note"><strong>Model sınırı:</strong> Simülasyon serbest uzay, tek-yol ve far-field Friis modelidir. Anten desenleri gerçek bir üretici datasheet’i değil; yarım-dalga/kısa dipol, λ/4 monopol, patch ve dar-huzmeli yönlü anten fiziğini karşılaştırmak için normalize edilmiş öğretici 3B modellerdir. Dalga cepheleri fiziksel λ aralığına göre yerleştirilir; sahne çok fazla dalga boyu içerdiğinde performans için yaklaşık 48 faz kabuğuna kadar her N’inci λ çizilir ve N ekranda belirtilir. Alan parlaklığı geniş güç aralığını görünür tutmak için log-sıkıştırılmıştır; fiziksel alan hesabı E∝√P olarak yapılır. Friis için uzak alan koşulları birlikte aranır: R &gt; 2D²/λ, R ≫ D ve R ≫ λ (burada “≫” 10× alınır); R &lt; λ/2π reaktif yakın alandır. Yakın alan, çoklu yol, zemin yansıması, empedans/S11 ve gerçek anten verimi bu sürümde ayrı modellenmez.</div>
 </main>
 
 <script>
 (function(){
   const root=document,scene=root.getElementById('scene'),ctx=scene.getContext('2d'),an=root.getElementById('analyzer'),actx=an.getContext('2d');
-  const dpr=Math.min(window.devicePixelRatio||1,2),c0=299792458,kB=1.380649e-23,T0=290;
-  let freq=2.45e9,time=0,last=0,camYaw=-.72,camPitch=.38,camZoom=1,drag=false,lastX=0,lastY=0;
+  let dpr=Math.min(window.devicePixelRatio||1,2);const c0=299792458,kB=1.380649e-23,T0=290;
+  let freq=2.45e9,time=0,last=0,camYaw=-.72,camPitch=.38,camZoom=1,drag=false,lastX=0,lastY=0,dirty=true,cur=null,running=false,onScreen=true;
 
   const ANT={
     patch:{label:'Patch',gain:8,hpbw:70,fbr:18,sizeLambda:.50,color:'#a98ee8'},
     directional:{label:'Yönlü',gain:14,hpbw:32,fbr:22,sizeLambda:2.0,color:'#c6a7ff'},
-    omni:{label:'Çubuk / dipol',gain:2.15,hpbw:78,fbr:0,sizeLambda:.50,color:'#e6b36a',omni:true}
+    omni:{label:'Yarım-dalga dipol',gain:2.15,hpbw:78,fbr:0,sizeLambda:.50,color:'#e6b36a',omni:true},
+    short:{label:'Kısa dipol',gain:1.76,hpbw:90,fbr:0,sizeLambda:.10,color:'#e6b36a',omni:true},
+    // λ/4 monopol, ideal sonsuz zemin: görüntü teorisi → üst yarı uzayda λ/2 dipol deseni, D=2×1.64 (5.16 dBi).
+    // Fraunhofer boyutu için görüntüsüyle birlikte 0.5λ açıklık alınır.
+    monopole:{label:'λ/4 monopol',gain:5.16,hpbw:39,fbr:0,sizeLambda:.25,ffLambda:.50,color:'#e6b36a',omni:true,ground:true}
   };
   const bwOptions=[1e6,5e6,20e6,40e6,80e6];
 
-  function resizeOne(c,cc,h){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.floor(r.width*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0)}
-  function resize(){resizeOne(scene,ctx,parseFloat(getComputedStyle(scene).height));resizeOne(an,actx,195)}
+  const size={scene:{w:1,h:1},an:{w:1,h:1}};
+  function resizeOne(c,cc,h,box){const r=c.getBoundingClientRect();box.w=Math.max(1,r.width);box.h=h;c.width=Math.max(1,Math.floor(box.w*dpr));c.height=Math.max(1,Math.floor(h*dpr));cc.setTransform(dpr,0,0,dpr,0,0)}
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);resizeOne(scene,ctx,parseFloat(getComputedStyle(scene).height)||610,size.scene);resizeOne(an,actx,195,size.an);dirty=true}
   function deg(v){return v*Math.PI/180}
   function db2lin(v){return Math.pow(10,v/10)}
   function lin2db(v){return 10*Math.log10(Math.max(v,1e-30))}
@@ -213,7 +219,7 @@
   function w2dbm(v){return 10*Math.log10(Math.max(v,1e-30))+30}
   function lambda(){return c0/freq}
   function fmtLen(m){if(m>=1)return m.toFixed(m<10?2:1)+' m';if(m>=1e-2)return (m*100).toFixed(2)+' cm';if(m>=1e-3)return (m*1e3).toFixed(2)+' mm';return (m*1e6).toFixed(1)+' µm'}
-  function fmtPowerDbm(v){return v.toFixed(1)+' dBm'}
+  function fmtPowerDbm(v){return v<-250?'−∞ dBm':v.toFixed(1)+' dBm'}
   function antennaVisualScale(lam){const ref=c0/2.45e9;return Math.max(.62,Math.min(1.55,Math.sqrt(lam/ref)))}
   function fieldVisualLevel(txP){const physical=Math.sqrt(txP/1);return {physical:physical,display:Math.max(.08,Math.min(1,Math.pow(physical,.38)))}}
   function logDistance(){const t=+root.getElementById('distance').value/1000;return .5*Math.pow(200,t)}
@@ -230,12 +236,15 @@
     const a=ANT[type];
     if(a.omni){
       const s=Math.sin(theta);
+      if(type==='short')return Math.max(1e-8,s*s);              // kısa dipol: |F|²=sin²θ
+      if(a.ground&&theta>Math.PI/2+1e-9)return 1e-8;            // ideal zemin düzleminin altı
       if(Math.abs(s)<1e-5)return 1e-8;
       const field=Math.cos((Math.PI/2)*Math.cos(theta))/s;
       return Math.max(1e-8,Math.min(1,field*field));
     }
     const half=deg(a.hpbw/2),q=Math.log(.5)/Math.log(Math.max(.01,Math.cos(half))),rear=db2lin(-a.fbr);
-    if(theta<=Math.PI/2)return Math.max(rear,Math.pow(Math.max(0,Math.cos(theta)),q));
+    // ön yarı küre cos^q; 90°'de arka lob seviyesine (0.55·rear) sürekli bağlanır
+    if(theta<=Math.PI/2)return Math.max(rear*.55,Math.pow(Math.max(0,Math.cos(theta)),q));
     const back=rear*(.55+.45*Math.pow(Math.abs(Math.cos(theta)),2));
     return Math.max(rear*.35,back);
   }
@@ -262,11 +271,15 @@
     const bw=bwOptions[+root.getElementById('bandwidth').value],nf=+root.getElementById('noiseFigure').value,noiseDbm=-174+10*Math.log10(bw)+nf,snr=prxDbm-noiseDbm;
     const S1=txP*gt/(4*Math.PI*R*R),E1=Math.sqrt(120*Math.PI*S1),S2=dual?tx2P*gt2/(4*Math.PI*R2*R2):0,E2=Math.sqrt(120*Math.PI*S2);
     const Erms=dual?(coherent?Math.sqrt(Math.max(0,E1*E1+E2*E2+2*E1*E2*Math.cos(phaseDiff))):Math.sqrt(E1*E1+E2*E2)):E1;
-    const Ae=gr*lam*lam/(4*Math.PI),D=ANT[txType].sizeLambda*lam,D2=ANT[tx2Type].sizeLambda*lam,Rff=Math.max(2*D*D/lam,dual?2*D2*D2/lam:0);
+    const ffL=t=>(ANT[t].ffLambda||ANT[t].sizeLambda)*lam;
+    const Ae=gr*lam*lam/(4*Math.PI),D=ffL(txType),D2=ffL(tx2Type),Rff=Math.max(2*D*D/lam,dual?2*D2*D2/lam:0);
+    // uzak alan: R>2D²/λ, R≫D, R≫λ birlikte (≫ ≈ 10×); R<λ/2π reaktif yakın alan
+    const Dmax=Math.max(D,dual?D2:0),farLimit=Math.max(Rff,10*Dmax,10*lam),Rmin=dual?Math.min(R,R2):R;
+    const farField=Rmin>=farLimit,reactive=Rmin<lam/(2*Math.PI);
     const combineDb=dual&&incoherentPower>0?lin2db(prx/incoherentPower):0;
     return {
       txType,rxType,txPdbm,txP,tx,rx,link,R,u,txDir,rxDir,txTheta,rxTheta,gtDb,grDb,gt,gr,lam,fspl,polFactor,
-      prx1,prx2,prx,prxDbm,bw,nf,noiseDbm,snr,S:S1,Erms,Ae,Rff,D,
+      prx1,prx2,prx,prxDbm,bw,nf,noiseDbm,snr,S:S1,Erms,Ae,Rff,D,farField,farLimit,reactive,
       dual,coherent,tx2Type,tx2Pdbm,tx2P,tx2Sep,tx2,link2,R2,u2,tx2Dir,tx2Theta,rxTheta2,gt2Db,gr2Db,gt2,gr2,
       phase0,pathDiff,phaseDiff,incoherentPower,combineDb
     };
@@ -285,25 +298,24 @@
   }
   function point3(P,p,r,color,alpha){const q=P(p);ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(q.x,q.y,r*q.pers,0,Math.PI*2);ctx.fill();ctx.restore()}
   function basisFromAxis(axis){let up=Math.abs(axis.z)<.9?vec(0,0,1):vec(0,1,0);const v=norm(cross(axis,up)),w=norm(cross(v,axis));return {v,w}}
-  function lobeRadius(type,theta){const p=antennaPattern(type,theta);return type==='omni'?.025+1.28*Math.sqrt(p):.22+1.15*Math.sqrt(p)}
+  function lobeRadius(type,theta){const p=antennaPattern(type,theta);return ANT[type].omni?.025+1.28*Math.sqrt(p):.22+1.15*Math.sqrt(p)}
+  // Lob tel kafesi: köşe noktaları bir kez izdüşürülür, tüm çizgiler tek path ile çizilir (performans).
+  const LOBE_RINGS=18,LOBE_SEGS=28,LOBE_MERID=10;
   function drawLobe(P,pos,axis,type,scale,color,alpha){
-    const b=basisFromAxis(axis),rings=18,segs=28;
+    const b=basisFromAxis(axis),rings=LOBE_RINGS,segs=LOBE_SEGS,pts=[];
     for(let i=0;i<=rings;i++){
-      const th=i*Math.PI/rings,r=lobeRadius(type,th)*scale;
-      let prev=null;
-      for(let j=0;j<=segs;j++){
-        const ph=j*2*Math.PI/segs;
-        const d=add(mul(axis,Math.cos(th)),add(mul(b.v,Math.sin(th)*Math.cos(ph)),mul(b.w,Math.sin(th)*Math.sin(ph))));
-        const p=add(pos,mul(d,r));if(prev)line3(P,prev,p,color,.75,alpha);prev=p;
+      const th=i*Math.PI/rings,r=lobeRadius(type,th)*scale,ct=Math.cos(th),st=Math.sin(th),row=[];
+      for(let j=0;j<segs;j++){
+        const ph=j*2*Math.PI/segs,cp=Math.cos(ph)*st,sp=Math.sin(ph)*st;
+        row.push(P(vec(pos.x+r*(axis.x*ct+b.v.x*cp+b.w.x*sp),pos.y+r*(axis.y*ct+b.v.y*cp+b.w.y*sp),pos.z+r*(axis.z*ct+b.v.z*cp+b.w.z*sp))));
       }
+      pts.push(row);
     }
-    for(let j=0;j<10;j++){
-      const ph=j*2*Math.PI/10;let prev=null;
-      for(let i=0;i<=rings;i++){
-        const th=i*Math.PI/rings,r=lobeRadius(type,th)*scale,d=add(mul(axis,Math.cos(th)),add(mul(b.v,Math.sin(th)*Math.cos(ph)),mul(b.w,Math.sin(th)*Math.sin(ph)))),p=add(pos,mul(d,r));
-        if(prev)line3(P,prev,p,color,.75,alpha);prev=p;
-      }
-    }
+    ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=.75;ctx.beginPath();
+    for(let i=1;i<rings;i++){const row=pts[i];ctx.moveTo(row[0].x,row[0].y);for(let j=1;j<=segs;j++){const q=row[j%segs];ctx.lineTo(q.x,q.y)}}
+    const step=segs/LOBE_MERID;
+    for(let m=0;m<LOBE_MERID;m++){const j=Math.round(m*step)%segs;ctx.moveTo(pts[0][j].x,pts[0][j].y);for(let i=1;i<=rings;i++){const q=pts[i][j];ctx.lineTo(q.x,q.y)}}
+    ctx.stroke();ctx.restore();
   }
   function drawPatch(P,pos,axis,lam,isRx){
     const b=basisFromAxis(axis),s=.20*antennaVisualScale(lam),hw=s*.55,hh=s*.40,c=isRx?'#80e3b4':'#82d5ff';
@@ -322,25 +334,35 @@
     line3(P,add(pos,mul(axis,.018)),add(pos,mul(axis,half)),c,4,1);
     point3(P,pos,3,'#f4bf6e',1);
   }
+  function drawMonopole(P,pos,axis,lam,isRx){
+    const c=isRx?'#80e3b4':'#82d5ff',b=basisFromAxis(axis),hgt=.23*antennaVisualScale(lam),g=.16;
+    const corners=[add(pos,add(mul(b.v,-g),mul(b.w,-g))),add(pos,add(mul(b.v,g),mul(b.w,-g))),add(pos,add(mul(b.v,g),mul(b.w,g))),add(pos,add(mul(b.v,-g),mul(b.w,g)))];
+    for(let i=0;i<4;i++)line3(P,corners[i],corners[(i+1)%4],'#9fb1c6',1.5,.8);
+    line3(P,pos,add(pos,mul(axis,hgt)),c,4,1);point3(P,pos,3,'#f4bf6e',1);
+  }
   function drawAntenna(P,pos,axis,type,lam,isRx){
     if(type==='patch')drawPatch(P,pos,axis,lam,isRx);
     else if(type==='directional')drawDirectional(P,pos,axis,lam,isRx);
-    else drawRod(P,pos,axis,lam,isRx);
+    else if(type==='monopole')drawMonopole(P,pos,axis,lam,isRx);
+    else drawRod(P,pos,axis,lam*(type==='short'?.2:1),isRx);
   }
   function drawGrid(P,span){
     if(!root.getElementById('showGrid').checked)return;
-    for(let x=-span;x<=span;x+=.5){line3(P,vec(x,-span,0),vec(x,span,0),'#5d7594',.6,.15)}
-    for(let y=-span;y<=span;y+=.5){line3(P,vec(-span,y,0),vec(span,y,0),'#5d7594',.6,.15)}
+    ctx.save();ctx.strokeStyle='#5d7594';ctx.lineWidth=.6;ctx.globalAlpha=.15;ctx.beginPath();
+    for(let x=-span;x<=span;x+=.5){const A=P(vec(x,-span,0)),B=P(vec(x,span,0));ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)}
+    for(let y=-span;y<=span;y+=.5){const A=P(vec(-span,y,0)),B=P(vec(span,y,0));ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)}
+    ctx.stroke();ctx.restore();
     line3(P,vec(-span,0,0),vec(span,0,0),'#93a9c5',1,.35);line3(P,vec(0,-span,0),vec(0,span,0),'#93a9c5',1,.35)
   }
   function drawWavefront(P,s){
     if(!root.getElementById('showWavefronts').checked)return;
     const nLambda=Math.max(.001,s.R/s.lam),maxShells=48,stride=Math.max(1,Math.ceil(nLambda/maxShells));
-    const visible=Math.max(1,Math.ceil(nLambda/stride)),phase=(time*.85)%1,pv=fieldVisualLevel(s.txP),axis=s.axis,type=s.type;
-    const basis=basisFromAxis(axis),circles=3,segs=20,sceneReach=s.sceneReach||3.0;
+    // s.cycleOffset: kaynağın başlangıç fazı (devir). cos(ωt−kr+φ0) tepeleri φ0/2π·λ kadar dışarıda olur.
+    const visible=Math.max(1,Math.ceil(nLambda/stride)),phase=(((time*.85+(s.cycleOffset||0)/stride)%1)+1)%1,pv=fieldVisualLevel(s.txP),axis=s.axis,type=s.type;
+    const width=.45+1.35*pv.display,basis=basisFromAxis(axis),circles=3,segs=20,sceneReach=s.sceneReach||3.0,NB=8,buckets=[];for(let k=0;k<NB;k++)buckets.push([]);
     for(let i=0;i<visible;i++){
       const q=((i+phase)*stride)/nLambda;if(q<=0||q>=1)continue;
-      const radius=q*sceneReach,baseAlpha=(.05+.62*pv.display)*(.96-.38*q),width=.45+1.35*pv.display;
+      const radius=q*sceneReach,baseAlpha=(.05+.62*pv.display)*(.96-.38*q);
       for(let cidx=0;cidx<circles;cidx++){
         const planeAngle=cidx*Math.PI/circles;
         const e1=add(mul(basis.v,Math.cos(planeAngle)),mul(basis.w,Math.sin(planeAngle)));
@@ -348,14 +370,20 @@
         let prev=null,prevA=0;
         for(let j=0;j<=segs;j++){
           const t=j*2*Math.PI/segs,dirn=norm(add(mul(axis,Math.cos(t)),mul(e1,Math.sin(t))));
-          const theta=angle(axis,dirn),pat=antennaPattern(type,theta),amp=Math.sqrt(Math.max(0,pat));
-          const p=add(s.tx,mul(dirn,radius)),a=baseAlpha*(.03+.97*amp);
-          if(prev&&Math.max(prevA,a)>.035)line3(P,prev,p,s.color||'#f4bf6e',width,(prevA+a)*.5);
+          const amp=Math.sqrt(Math.max(0,patternCache(type,j))),a=baseAlpha*(.03+.97*amp);
+          const p=P(add(s.tx,mul(dirn,radius)));
+          if(prev&&Math.max(prevA,a)>.035){const am=(prevA+a)*.5,k=Math.min(NB-1,Math.floor(am*NB/.7));buckets[k].push(prev.x,prev.y,p.x,p.y)}
           prev=p;prevA=a;
         }
       }
     }
+    ctx.save();ctx.strokeStyle=s.color||'#f4bf6e';ctx.lineWidth=width;
+    for(let k=0;k<NB;k++){const B=buckets[k];if(!B.length)continue;ctx.globalAlpha=Math.min(1,(k+.5)*.7/NB);ctx.beginPath();for(let i=0;i<B.length;i+=4){ctx.moveTo(B[i],B[i+1]);ctx.lineTo(B[i+2],B[i+3])}ctx.stroke()}
+    ctx.restore();
   }
+  // Dalga cephesi daireleri eksenden t=j·2π/segs açısında; desen değeri yalnız (tip, j)'ye bağlı → önbellek.
+  const patCache={};
+  function patternCache(type,j){const c=patCache[type]||(patCache[type]=[]);if(c[j]===undefined){const t=j*2*Math.PI/20,th=Math.acos(Math.max(-1,Math.min(1,Math.cos(t))));c[j]=antennaPattern(type,th)}return c[j]}
   function drawFieldVectors(P,s){
     if(!root.getElementById('showFieldVectors').checked)return;
     const b=basisFromAxis(s.u),pv=fieldVisualLevel(s.txP),samples=6,linkTheta=angle(s.axis,s.u),pat=Math.sqrt(Math.max(0,antennaPattern(s.type,linkTheta)));
@@ -378,18 +406,17 @@
   function drawInterferencePlane(P,s,tx1p,tx2p,rxp){
     if(!s.dual||!s.coherent||!root.getElementById('showInterference').checked)return;
     const ySpan=Math.max(1,Math.min(4,Math.max(s.tx2Sep*2.5,s.lam*6))),cols=24,rows=15;
-    for(let ix=2;ix<cols;ix++){
-      const xf=ix/cols,sx=-1.55+3.10*xf;
-      for(let iy=0;iy<=rows;iy++){
-        const yf=-1+2*iy/rows,ym=yf*ySpan,sy=yf*1.05,ratio=interferenceRatioAt(s,xf,ym),constructive=ratio>=1;
-        const strength=Math.min(1,Math.abs(ratio-1)),alpha=.10+.52*strength,r=.8+1.8*strength;
-        point3(P,vec(sx,sy,-.03),r,constructive?'#f4bf6e':'#6d819a',alpha);
-      }
-    }
+    // oran ızgarası yalnız durum değişince yeniden hesaplanır
+    if(!s._ifGrid){const g=[];for(let ix=2;ix<cols;ix++)for(let iy=0;iy<=rows;iy++){const yf=-1+2*iy/rows;g.push(-1.55+3.10*ix/cols,yf*1.05,interferenceRatioAt(s,ix/cols,yf*ySpan))}s._ifGrid=g}
+    const g=s._ifGrid,NB=6,paths=[[],[]].map(()=>Array.from({length:NB},()=>[]));
+    for(let i=0;i<g.length;i+=3){const ratio=g[i+2],strength=Math.min(1,Math.abs(ratio-1)),k=Math.min(NB-1,Math.floor(strength*NB)),q=P(vec(g[i],g[i+1],-.03));paths[ratio>=1?0:1][k].push(q.x,q.y,q.pers)}
+    ctx.save();
+    for(let c=0;c<2;c++){ctx.fillStyle=c===0?'#f4bf6e':'#6d819a';for(let k=0;k<NB;k++){const B=paths[c][k];if(!B.length)continue;const st=(k+.5)/NB,r=.8+1.8*st;ctx.globalAlpha=.10+.52*st;ctx.beginPath();for(let i=0;i<B.length;i+=3){const rr=r*B[i+2];ctx.moveTo(B[i]+rr,B[i+1]);ctx.arc(B[i],B[i+1],rr,0,Math.PI*2)}ctx.fill()}}
+    ctx.restore();
   }
 
   function drawScene(s){
-    const r=scene.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071427';ctx.fillRect(0,0,w,h);
+    const w=size.scene.w,h=size.scene.h;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071427';ctx.fillRect(0,0,w,h);
     const worldSpan=3.0,scale=Math.min(w,h)/6.2,P=projector(w,h,scale);
     drawGrid(P,worldSpan);
     const txp=vec(-1.55,0,0),sepVis=s.dual?(.24+.72*Math.min(1,s.tx2Sep/2.5)):0,tx2p=vec(-1.55,sepVis,0);
@@ -411,7 +438,7 @@
     if(s.dual){
       const pv2=fieldVisualLevel(s.tx2P);
       line3(P,tx2p,rxp,'#b9a291',1.1,.32,[4,6]);
-      drawWavefront(P,{tx:tx2p,R:s.R2,lam:s.lam,txP:s.tx2P,axis:s.tx2Dir,type:s.tx2Type,color:'#ef9c72',sceneReach:3.0});
+      drawWavefront(P,{tx:tx2p,R:s.R2,lam:s.lam,txP:s.tx2P,axis:s.tx2Dir,type:s.tx2Type,color:'#ef9c72',sceneReach:3.0,cycleOffset:s.coherent?s.phase0/(2*Math.PI):time*.37});
       drawFieldVectors(P,{tx:tx2p,link:sub(rxp,tx2p),u:link2,R:s.R2,lam:s.lam,txP:s.tx2P,axis:s.tx2Dir,type:s.tx2Type,color:'#ef9c72'});
     }
 
@@ -424,23 +451,26 @@
     if(s.dual){const t2q=P(tx2p);ctx.fillStyle='#efb28f';ctx.fillText('TX2',t2q.x+8,t2q.y-8)}
     ctx.fillStyle='#d8e7f7';ctx.fillText('RX',rq.x+8,rq.y-8);
     const mid=P(add(txp,mul(sub(rxp,txp),.56)));ctx.fillStyle='rgba(185,200,218,.65)';ctx.font='10px system-ui';ctx.fillText('RX ölçüm doğrultusu',mid.x+7,mid.y-7);
-    ctx.fillStyle='rgba(216,231,247,.62)';ctx.font='10px system-ui';ctx.fillText('kamera: sürükle · tekerlek/+− ile yakınlaştır · zoom '+camZoom.toFixed(2)+'×',16,24);
+    ctx.fillStyle='rgba(216,231,247,.62)';ctx.font='10px system-ui';ctx.fillText('kamera: sürükle · tekerlek/pinch/+− ile yakınlaştır · zoom '+camZoom.toFixed(2)+'×',16,24);
     if(s.dual)ctx.fillText('TX2 yatay ayrımı görselde büyütülmüştür; girişim hesabı gerçek '+s.tx2Sep.toFixed(2)+' m ile yapılır.',16,40);
   }
 
   function drawAnalyzer(s){
-    const r=an.getBoundingClientRect(),w=r.width,h=r.height;actx.clearRect(0,0,w,h);actx.fillStyle='#fbfcfe';actx.fillRect(0,0,w,h);
+    const w=size.an.w,h=size.an.h;actx.clearRect(0,0,w,h);actx.fillStyle='#fbfcfe';actx.fillRect(0,0,w,h);
     const L=48,R=w-16,T=15,B=h-27,noise=s.noiseDbm,min=Math.min(-130,noise-15),max=Math.max(-20,s.prxDbm+15);
     actx.strokeStyle='#ced8e6';actx.beginPath();actx.moveTo(L,T);actx.lineTo(L,B);actx.lineTo(R,B);actx.stroke();
     for(let i=0;i<5;i++){const y=T+(B-T)*i/4,val=max-(max-min)*i/4;actx.strokeStyle='#edf1f6';actx.beginPath();actx.moveTo(L,y);actx.lineTo(R,y);actx.stroke();actx.fillStyle='#6a7a8d';actx.font='10px system-ui';actx.fillText(val.toFixed(0),8,y+3)}
     const noiseY=T+(max-noise)/(max-min)*(B-T);actx.strokeStyle='#9aa8b9';actx.setLineDash([4,4]);actx.beginPath();actx.moveTo(L,noiseY);actx.lineTo(R,noiseY);actx.stroke();actx.setLineDash([]);actx.fillStyle='#6a7a8d';actx.fillText('noise '+noise.toFixed(1)+' dBm',L+6,noiseY-5);
-    const cx=(L+R)/2,span=(R-L)*.32,peakY=T+(max-s.prxDbm)/(max-min)*(B-T);actx.strokeStyle='#6845c6';actx.lineWidth=2;actx.beginPath();
-    for(let i=0;i<=160;i++){const x=L+(R-L)*i/160,u=(x-cx)/span,shape=Math.exp(-u*u*5),db=noise+(s.prxDbm-noise)*shape,y=T+(max-db)/(max-min)*(B-T);if(i===0)actx.moveTo(x,y);else actx.lineTo(x,y)}actx.stroke();
+    const cx=(L+R)/2,span=(R-L)*.32,peakY=Math.min(B-4,T+(max-s.prxDbm)/(max-min)*(B-T)),nLin=Math.pow(10,noise/10);actx.strokeStyle='#6845c6';actx.lineWidth=2;actx.beginPath();
+    for(let i=0;i<=160;i++){const x=L+(R-L)*i/160,u=(x-cx)/span,shape=Math.exp(-u*u*5),sigDb=s.prxDbm-60*(1-shape),db=Math.max(min,10*Math.log10(nLin+Math.pow(10,sigDb/10))),y=T+(max-db)/(max-min)*(B-T);if(i===0)actx.moveTo(x,y);else actx.lineTo(x,y)}actx.stroke();
     actx.fillStyle='#253a56';actx.font='700 11px system-ui';actx.fillText('RX spektrum görünümü · taşıyıcı merkezli',L,T+9);actx.fillStyle='#6a7a8d';actx.font='10px system-ui';actx.fillText('−BW/2',L,B+17);actx.fillText('f₀',cx-7,B+17);actx.fillText('+BW/2',R-34,B+17);
-    actx.fillStyle='#6845c6';actx.fillText('P_RX '+s.prxDbm.toFixed(1)+' dBm',Math.min(R-110,cx+12),Math.max(T+23,peakY-8));
+    actx.fillStyle='#6845c6';actx.fillText('P_RX '+fmtPowerDbm(s.prxDbm),Math.min(R-110,cx+12),Math.max(T+23,peakY-8));
   }
+  // Fizik durumu, DOM metinleri ve analizör yalnız girdi değişince yenilenir; 3B sahne her karede çizilir.
   function update(){
-    const s=state(),txA=ANT[s.txType],rxA=ANT[s.rxType],tx2A=ANT[s.tx2Type],txM=Math.max(0,Math.min(1,antennaPattern(s.txType,s.txTheta))),rxM=Math.max(0,Math.min(1,antennaPattern(s.rxType,s.rxTheta)));
+    if(!dirty&&cur){drawScene(cur);return}
+    dirty=false;
+    const s=cur=state(),txA=ANT[s.txType],rxA=ANT[s.rxType],tx2A=ANT[s.tx2Type],txM=Math.max(0,Math.min(1,antennaPattern(s.txType,s.txTheta))),rxM=Math.max(0,Math.min(1,antennaPattern(s.rxType,s.rxTheta)));
     const phaseDeg=((s.phaseDiff*180/Math.PI+180)%360+360)%360-180;
 
     root.getElementById('txPowerOut').value=s.txPdbm.toFixed(0)+' dBm · '+(s.txP*1000).toFixed(s.txP<.1?1:0)+' mW';
@@ -467,7 +497,7 @@
       ?rxA.label+' · '+rxA.gain+' dBi tepe · TX1 doğrultusunda '+s.grDb.toFixed(1)+' dBi'+(s.dual?', TX2 doğrultusunda '+s.gr2Db.toFixed(1)+' dBi':'')
       :rxA.label+' · '+rxA.gain+' dBi tepe · TX1 doğrultusunda '+s.grDb.toFixed(1)+' dBi'+(s.dual?', TX2 doğrultusunda '+s.gr2Db.toFixed(1)+' dBi':'');
 
-    root.getElementById('lambdaVal').textContent=fmtLen(s.lam);root.getElementById('fsplVal').textContent=s.fspl.toFixed(1)+' dB';root.getElementById('rxPowerVal').textContent=fmtPowerDbm(s.prxDbm);root.getElementById('snrVal').textContent=s.snr.toFixed(1)+' dB';
+    root.getElementById('lambdaVal').textContent=fmtLen(s.lam);root.getElementById('fsplVal').textContent=s.fspl.toFixed(1)+' dB';root.getElementById('rxPowerVal').textContent=fmtPowerDbm(s.prxDbm);root.getElementById('snrVal').textContent=s.prxDbm<-250?'−∞ dB':s.snr.toFixed(1)+' dB';
     root.getElementById('eFieldVal').textContent=s.Erms>=1?s.Erms.toFixed(2)+' V/m':(s.Erms*1000).toFixed(2)+' mV/m';root.getElementById('delayVal').textContent=(s.R/c0*1e9).toFixed(1)+' ns';root.getElementById('aeVal').textContent=(s.Ae*1e4).toFixed(1)+' cm²';root.getElementById('ffVal').textContent=s.Rff.toFixed(2)+' m';
     const txSize=ANT[s.txType].sizeLambda*s.lam,rxSize=ANT[s.rxType].sizeLambda*s.lam,nWaves=s.R/s.lam,frontStride=Math.max(1,Math.ceil(nWaves/48));
     root.getElementById('txSizeVal').textContent=fmtLen(txSize);root.getElementById('rxSizeVal').textContent=fmtLen(rxSize);root.getElementById('wavesVal').textContent=nWaves.toFixed(nWaves<100?1:0)+' λ';root.getElementById('frontStepVal').textContent=frontStride===1?'her λ':'her '+frontStride+'λ';
@@ -480,10 +510,13 @@
 
     root.getElementById('sceneTitle').textContent=(freq/1e9>=1?(freq/1e9).toFixed(2)+' GHz':(freq/1e6).toFixed(0)+' MHz')+' · '+txA.label+(s.dual?' + '+tx2A.label:'')+' → '+rxA.label+' RX';
 
-    const far=s.R>=s.Rff,polLoss=s.polFactor>0?lin2db(s.polFactor):-99,txOff=s.txTheta*180/Math.PI,rxOff=s.rxTheta*180/Math.PI;
+    const far=s.farField,polLoss=s.polFactor>0?lin2db(s.polFactor):-99,txOff=s.txTheta*180/Math.PI,rxOff=s.rxTheta*180/Math.PI;
     let msg=(txA.omni?'TX1 link–çubuk açısı ':'TX1 boresight sapma ')+txOff.toFixed(1)+'°, '+(rxA.omni?'RX link–çubuk açısı ':'RX boresight sapma ')+rxOff.toFixed(1)+'°. ';
-    msg+=far?'Bağlantı far-field bölgesinde; Friis yaklaşımı uygun. ':'En az bir TX için mesafe Fraunhofer sınırından küçük; Friis sonucu yaklaşık referanstır. ';
-    if(+root.getElementById('polMismatch').value>0)msg+='Polarizasyon kaybı '+(-polLoss).toFixed(1)+' dB. ';
+    msg+=far?'Bağlantı far-field bölgesinde (R ≥ '+fmtLen(s.farLimit)+'); Friis yaklaşımı uygun. ':
+      (s.reactive?'Mesafe λ/2π’den küçük: reaktif yakın alan; Friis geçersiz, sonuç yalnız kaba referanstır. ':
+      'Uzak alan koşulu (R > 2D²/λ, R ≫ D, R ≫ λ → '+fmtLen(s.farLimit)+') sağlanmıyor; Friis sonucu yaklaşık referanstır. ');
+    if((txA.ground&&s.txTheta>Math.PI/2)||(rxA.ground&&s.rxTheta>Math.PI/2)||(s.dual&&((tx2A.ground&&s.tx2Theta>Math.PI/2)||(rxA.ground&&s.rxTheta2>Math.PI/2))))msg+='Monopolün karşı tarafı zemin düzleminin altında kalıyor: ideal sonsuz zeminde orada alan yoktur (gerçek sonlu zeminde kenar kırınımı küçük bir sızıntı verir). ';
+    if(+root.getElementById('polMismatch').value>=90)msg+='Çapraz polarizasyon: ideal modelde cos²90°=0, alınan güç sıfır (gerçek antenlerde XPD ≈ 20–30 dB ile sınırlıdır). ';else if(+root.getElementById('polMismatch').value>0)msg+='Polarizasyon kaybı '+(-polLoss).toFixed(1)+' dB. ';
     if(s.dual){
       if(s.coherent){
         const kind=Math.cos(s.phaseDiff)>.25?'yapıcı':(Math.cos(s.phaseDiff)<-.25?'yıkıcı':'ara faz');
@@ -493,27 +526,35 @@
     if(s.snr<0)msg+='Sinyal gürültü tabanının altında.'; else if(s.snr<10)msg+='SNR düşük.'; else msg+='RX analizi için kullanılabilir SNR.';
     root.getElementById('statusText').textContent=msg;
 
-    let overlay='<strong>RX:</strong> toplam '+s.prxDbm.toFixed(1)+' dBm · TX1 '+w2dbm(s.prx1).toFixed(1)+' dBm';
-    if(s.dual)overlay+=' · TX2 '+w2dbm(s.prx2).toFixed(1)+' dBm · ΔR='+(s.pathDiff/s.lam).toFixed(3)+'λ'+(s.coherent?' · Δφ='+phaseDeg.toFixed(1)+'° · birleşim '+(s.combineDb>=0?'+':'')+s.combineDb.toFixed(2)+' dB':' · incoherent güç toplamı');
+    let overlay='<strong>RX:</strong> toplam '+fmtPowerDbm(s.prxDbm)+' · TX1 '+fmtPowerDbm(w2dbm(s.prx1));
+    if(s.dual)overlay+=' · TX2 '+fmtPowerDbm(w2dbm(s.prx2))+' · ΔR='+(s.pathDiff/s.lam).toFixed(3)+'λ'+(s.coherent?' · Δφ='+phaseDeg.toFixed(1)+'° · birleşim '+(s.combineDb>=0?'+':'')+s.combineDb.toFixed(2)+' dB':' · incoherent güç toplamı');
     overlay+='. <strong>3B:</strong> '+(s.dual&&s.coherent?'alt düzlemde açık noktalar yapıcı, koyu noktalar yıkıcı girişim bölgelerini gösterir.':'tek-yol alan/yayılım görünümü.');
     root.getElementById('overlayText').innerHTML=overlay;
 
-    drawScene(s);drawAnalyzer(s);
+    drawAnalyzer(s);drawScene(s);
   }
 
-  function frame(ts){if(!last)last=ts;time+=Math.min(.05,(ts-last)/1000);last=ts;update();requestAnimationFrame(frame)}
+  function frame(ts){
+    if(!onScreen||root.hidden){running=false;last=0;return}
+    if(!last)last=ts;time+=Math.min(.05,(ts-last)/1000);last=ts;update();requestAnimationFrame(frame)
+  }
+  function start(){if(!running){running=true;last=0;requestAnimationFrame(frame)}}
+  const markDirty=()=>{dirty=true};
+  root.addEventListener('input',markDirty);root.addEventListener('change',markDirty);root.addEventListener('click',markDirty);
+  root.addEventListener('visibilitychange',()=>{if(!root.hidden)start()});
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es.some(e=>e.isIntersecting);if(onScreen)start()}).observe(scene);
 
   root.querySelectorAll('[data-f]').forEach(btn=>btn.addEventListener('click',()=>{freq=+btn.dataset.f;root.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('active',b===btn))}));
   root.getElementById('txType').addEventListener('change',function(){
-    if(this.value==='omni'){root.getElementById('txAz').value=0;root.getElementById('txEl').value=90}
+    if(ANT[this.value].omni){root.getElementById('txAz').value=0;root.getElementById('txEl').value=90}
     else{root.getElementById('txAz').value=0;root.getElementById('txEl').value=0}
   });
   root.getElementById('rxType').addEventListener('change',function(){
-    if(this.value==='omni'){root.getElementById('rxAz').value=0;root.getElementById('rxEl').value=90}
+    if(ANT[this.value].omni){root.getElementById('rxAz').value=0;root.getElementById('rxEl').value=90}
     else{root.getElementById('rxAz').value=180;root.getElementById('rxEl').value=0}
   });
   root.getElementById('tx2Type').addEventListener('change',function(){
-    if(this.value==='omni'){root.getElementById('tx2Az').value=0;root.getElementById('tx2El').value=90}
+    if(ANT[this.value].omni){root.getElementById('tx2Az').value=0;root.getElementById('tx2El').value=90}
     else{root.getElementById('tx2Az').value=0;root.getElementById('tx2El').value=0}
   });
   root.getElementById('tx2Enabled').addEventListener('change',function(){
@@ -527,11 +568,20 @@
   root.getElementById('zoomOut').addEventListener('click',()=>{camZoom=Math.max(.35,camZoom/1.22)});
   root.getElementById('zoomReset').addEventListener('click',()=>{camZoom=1});
   root.getElementById('zoomIn').addEventListener('click',()=>{camZoom=Math.min(5,camZoom*1.22)});
-  scene.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;scene.setPointerCapture(e.pointerId)});
-  scene.addEventListener('pointermove',e=>{if(!drag)return;camYaw+=(e.clientX-lastX)*.008;camPitch=Math.max(-1.35,Math.min(1.35,camPitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY});
-  scene.addEventListener('pointerup',()=>{drag=false});scene.addEventListener('pointercancel',()=>{drag=false});
+  // Tek işaretçi: yörünge döndürme; iki parmak: pinch yakınlaştırma.
+  const ptrs=new Map();let pinchD=0;
+  const pinchDist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+  scene.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{scene.setPointerCapture(e.pointerId)}catch(_){}
+    if(ptrs.size===2){drag=false;pinchD=pinchDist()}else if(ptrs.size===1){drag=true;lastX=e.clientX;lastY=e.clientY}});
+  scene.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const d=pinchDist();if(pinchD>0&&d>0)camZoom=Math.max(.35,Math.min(5,camZoom*d/pinchD));pinchD=d;return}
+    if(!drag)return;camYaw+=(e.clientX-lastX)*.008;camPitch=Math.max(-1.35,Math.min(1.35,camPitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY});
+  const ptrEnd=e=>{ptrs.delete(e.pointerId);pinchD=0;if(ptrs.size===1){const p=[...ptrs.values()][0];drag=true;lastX=p.x;lastY=p.y}else drag=false};
+  scene.addEventListener('pointerup',ptrEnd);scene.addEventListener('pointercancel',ptrEnd);
   scene.addEventListener('wheel',e=>{e.preventDefault();camZoom=Math.max(.35,Math.min(5,camZoom*(e.deltaY>0?.90:1.11)))},{passive:false});
-  window.addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+  window.addEventListener('resize',resize);
+  if('ResizeObserver' in window)new ResizeObserver(()=>resize()).observe(scene.parentElement);
+  resize();start();
 })();
 </script>
 </body>
